@@ -276,14 +276,14 @@ describe("quando o envio falha", () => {
   })
 
   it.each([
-    ["45", "Tente novamente em 45 segundos."],
-    ["1800", "Tente novamente em 30 minutos."],
-  ])("limite excedido (Retry-After %s) informa a espera", async (espera, texto) => {
+    ["45", "Aguarde 45 s"],
+    ["1800", "Aguarde 30 min 0 s"],
+  ])("limite excedido (Retry-After %s) informa a espera", async (espera, contagem) => {
     await enviarComFalha(async () => json({ detail: "x" }, 429, { "Retry-After": espera }))
 
     const alerta = await screen.findByRole("alert")
     expect(alerta).toHaveTextContent("Muitos envios em pouco tempo.")
-    expect(alerta).toHaveTextContent(texto)
+    expect(botao(contagem)).toBeInTheDocument()
     expect(screen.getByText(MENSAGEM)).toBeInTheDocument()
   })
 
@@ -407,7 +407,28 @@ describe("correções da revisão de design", () => {
   })
 })
 
+describe("envio depois de recarregar a página", () => {
+  it("também leva ao destino", async () => {
+    const rolar = vi.fn()
+    Element.prototype.scrollIntoView = rolar
+    const primeira = abrir()
+    await ateARevisao(primeira.usuario)
+    primeira.unmount()
+    rolar.mockClear()
+    const { usuario } = abrir()
+
+    await enviar(usuario)
+    await screen.findByText(REGISTRADA.protocolo)
+
+    expect(rolar).toHaveBeenCalledWith({ block: "start" })
+    expect(document.activeElement).toHaveTextContent("Suporte Técnico")
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView")
+  })
+})
+
 describe("espera do limite de envios", () => {
+  const AVISO = "Muitos envios em pouco tempo. Aguarde a contagem para tentar novamente."
+
   async function bloquear(cabecalhos: Record<string, string>) {
     servidor.mockImplementationOnce(async () => json({}, 429, cabecalhos))
     const tela = abrir()
@@ -430,8 +451,8 @@ describe("espera do limite de envios", () => {
     fireEvent.click(botao("Aguarde 40 s"))
 
     expect(servidor).toHaveBeenCalledOnce()
-    // O aviso é anunciado uma vez só; quem conta é o botão
-    expect(screen.getByRole("alert")).toHaveTextContent("Tente novamente em 45 segundos.")
+    // O aviso é anunciado uma vez só e não cita tempo, que ficaria velho; quem conta é o botão
+    expect(screen.getByRole("alert").textContent).toBe(AVISO)
   })
 
   it("libera o envio quando a espera acaba", async () => {
@@ -468,6 +489,7 @@ describe("espera do limite de envios", () => {
     })
 
     expect(botao("Aguarde 40 s")).toBeInTheDocument()
+    expect(screen.getByRole("alert").textContent).toBe(AVISO)
   })
 
   it("sem tempo informado pelo servidor, o botão continua disponível", async () => {
