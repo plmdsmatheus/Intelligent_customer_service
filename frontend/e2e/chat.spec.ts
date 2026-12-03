@@ -39,3 +39,29 @@ test("o assinante registra uma solicitação e vê o departamento", async ({ pag
   )
   expect(sobra).toBeLessThanOrEqual(0)
 })
+
+test("o campo de mensagem cresce com o texto", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("textbox", { name: "Seu nome" }).fill("Ana Souza")
+  await page.getByRole("button", { name: "Continuar" }).click()
+  await page.getByRole("textbox", { name: "E-mail" }).fill("ana@lojasouza.com.br")
+  await page.getByRole("button", { name: "Continuar" }).click()
+  const mensagem = page.getByRole("textbox", { name: "Sua mensagem" })
+  const altura = () => mensagem.evaluate((el) => el.clientHeight)
+  const inicial = await altura()
+
+  await mensagem.fill("Uma linha do problema.\n".repeat(10))
+
+  expect(await altura()).toBeGreaterThan(inicial)
+  // O começo do texto continua visível, sem rolagem dentro do campo
+  expect(await mensagem.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1)
+})
+
+test("a aba tem ícone e a barra do navegador acompanha o cabeçalho", async ({ page }) => {
+  await page.goto("/")
+
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#101828")
+  const icone = await page.locator('link[rel="icon"]').getAttribute("href", { timeout: 2000 })
+  const resposta = await page.request.get(icone!)
+  expect(resposta.headers()["content-type"]).toContain("image/svg+xml")
+})

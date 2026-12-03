@@ -286,15 +286,6 @@ describe("quando o envio falha", () => {
     expect(botao(contagem)).toBeInTheDocument()
     expect(screen.getByText(MENSAGEM)).toBeInTheDocument()
   })
-
-  it("mostra o motivo quando o servidor recusa um campo", async () => {
-    await enviarComFalha(async () => json({ email: ["Insira um endereço de email válido."] }, 400))
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Insira um endereço de email válido.",
-    )
-    expect(botao("Editar contato")).toBeInTheDocument()
-  })
 })
 
 describe("rascunho", () => {
@@ -497,5 +488,98 @@ describe("espera do limite de envios", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Tente novamente em alguns minutos.")
     expect(botao("Enviar solicitação")).not.toHaveAttribute("aria-disabled", "true")
+  })
+})
+
+describe("campo recusado pelo servidor", () => {
+  async function recusar(corpo: Record<string, string[]>) {
+    servidor.mockImplementationOnce(async () => json(corpo, 400))
+    const tela = abrir()
+    await ateARevisao(tela.usuario)
+    await enviar(tela.usuario)
+    return tela
+  }
+
+  it.each([
+    ["nome", "Seu nome"],
+    ["email", "E-mail"],
+    ["telefone", "Telefone com DDD"],
+    ["mensagem", "Sua mensagem"],
+  ])("%s: abre a estação, foca o campo e mostra o motivo", async (chave, rotulo) => {
+    await recusar({ [chave]: ["Motivo do servidor."] })
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Motivo do servidor.")
+    expect(campo(rotulo)).toHaveFocus()
+    expect(campo(rotulo)).toHaveAttribute("aria-invalid", "true")
+    expect(campo(rotulo)).toHaveAccessibleDescription(/Motivo do servidor\./)
+    expect(botao("Voltar à revisão")).toBeInTheDocument()
+  })
+
+  it("com vários campos, começa pelo primeiro da linha", async () => {
+    await recusar({ mensagem: ["Mensagem ruim."], email: ["E-mail ruim."] })
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("E-mail ruim.")
+    expect(campo("E-mail")).toHaveFocus()
+  })
+
+  it("erro geral de contato leva à estação de contato", async () => {
+    await recusar({ non_field_errors: ["Informe um e-mail ou um telefone."] })
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Informe um e-mail ou um telefone.")
+    expect(campo("E-mail")).toHaveFocus()
+  })
+
+  it("corrigido o campo, volta à revisão e envia", async () => {
+    const { usuario } = await recusar({ email: ["E-mail ruim."] })
+    await screen.findByRole("alert")
+
+    await usuario.clear(campo("E-mail"))
+    await usuario.type(campo("E-mail"), "novo@lojasouza.com.br")
+    await usuario.click(botao("Voltar à revisão"))
+    await enviar(usuario)
+
+    expect(await screen.findByText(REGISTRADA.protocolo)).toBeInTheDocument()
+  })
+
+  it("motivo que não é de um campo fica na revisão", async () => {
+    await recusar({ detail: ["Requisição malformada."] })
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Requisição malformada.")
+    expect(botao("Enviar solicitação")).toBeInTheDocument()
+  })
+})
+
+describe("copiar o protocolo", () => {
+  async function registrar(copiar: (texto: string) => Promise<void>) {
+    const { usuario } = abrir()
+    // Depois do userEvent.setup(), que instala a própria área de transferência
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: copiar },
+    })
+    await ateARevisao(usuario)
+    await enviar(usuario)
+    await screen.findByText(REGISTRADA.protocolo)
+    return usuario
+  }
+
+  it("copia e confirma", async () => {
+    const copiar = vi.fn(async () => {})
+    const usuario = await registrar(copiar)
+
+    await usuario.click(botao("Copiar protocolo"))
+
+    expect(copiar).toHaveBeenCalledWith(REGISTRADA.protocolo)
+    expect(screen.getByRole("status")).toHaveTextContent("Protocolo copiado.")
+  })
+
+  it("se o navegador recusar, orienta a copiar à mão", async () => {
+    const usuario = await registrar(async () => Promise.reject(new Error("negado")))
+
+    await usuario.click(botao("Copiar protocolo"))
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Não foi possível copiar. Selecione o protocolo e copie.",
+    )
   })
 })
