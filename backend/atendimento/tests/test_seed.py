@@ -6,7 +6,7 @@ from atendimento.models import Departamento
 pytestmark = pytest.mark.django_db
 
 # Slugs podem ser alterados para se encaixar na estrutura do cliente.
-SLUGS = {"suporte-tecnico", "financeiro", "comercial", "logistica", "atendimento-geral", "ouvidoria"}
+SLUGS = {"suporte-tecnico", "financeiro", "comercial", "atendimento-geral", "ouvidoria"}
 
 
 def test_seed_cria_os_departamentos():
