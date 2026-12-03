@@ -161,7 +161,8 @@ class TestRateLimit:
 
         assert enviar(api, REMOTE_ADDR="10.0.0.2").status_code == 201
 
-    def test_sem_proxy_o_cabecalho_forjado_e_ignorado(self, api, ia, relogio):
+    def test_sem_proxy_o_cabecalho_forjado_e_ignorado(self, api, ia, relogio, settings):
+        settings.REST_FRAMEWORK = {**settings.REST_FRAMEWORK, "NUM_PROXIES": 0}
         for numero in range(5):
             enviar(api, HTTP_X_FORWARDED_FOR=f"1.1.1.{numero}")
 
