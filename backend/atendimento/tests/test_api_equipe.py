@@ -174,6 +174,43 @@ class TestDetalhe:
         assert dados["dados"] == {"historico": []}
 
 
+class TestDetalhesTecnicos:
+    CLASSIFICACAO = {
+        "departamento": "financeiro",
+        "assunto": "Cobrança duplicada",
+        "prioridade": "alta",
+        "origem": "ia",
+        "modelo": "openai/gpt-oss-20b",
+        "tempo_ms": 850,
+        "resposta_ia": '{"departamento": "financeiro"}',
+        "erro": None,
+    }
+    TECNICOS = {"modelo", "tempo_ms", "resposta_ia", "erro"}
+    SUGESTAO = {"departamento", "assunto", "prioridade", "origem"}
+
+    def criar(self):
+        dados = {"historico": [], "resposta": "Olá!", "classificacao": dict(self.CLASSIFICACAO)}
+        return solicitacao(dados=dados)
+
+    def test_administrador_ve_tudo(self, admin):
+        dados = api_de(admin).get(detalhe(self.criar())).json()["dados"]
+
+        assert dados["classificacao"] == self.CLASSIFICACAO
+
+    @pytest.mark.parametrize("metodo", ["get", "patch"])
+    def test_atendente_ve_a_sugestao_sem_os_detalhes_tecnicos(self, ana, metodo):
+        item = self.criar()
+
+        retorno = getattr(api_de(ana), metodo)(detalhe(item), {"status": "resolvida"})
+
+        dados = retorno.json()["dados"]
+        assert set(dados["classificacao"]) == self.SUGESTAO
+        assert dados["resposta"] == "Olá!"
+        assert "historico" in dados
+        item.refresh_from_db()
+        assert set(item.dados["classificacao"]) >= self.TECNICOS
+
+
 class TestAlteracao:
     def test_mudar_status_nao_altera_a_origem(self, ana):
         item = solicitacao()
