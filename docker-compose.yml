@@ -48,7 +48,8 @@ services:
       THROTTLE_CHAT_MINUTO: ${THROTTLE_CHAT_MINUTO:-5/min}
       THROTTLE_CHAT_HORA: ${THROTTLE_CHAT_HORA:-30/hour}
       THROTTLE_LOGIN_MINUTO: ${THROTTLE_LOGIN_MINUTO:-5/min}
-      NUM_PROXIES: ${NUM_PROXIES:-0}
+      # O frontend repassa /api ao backend: há um proxy na frente
+      NUM_PROXIES: "1"
       REDIS_URL: redis://redis:6379/0
     ports:
       - "127.0.0.1:8000:8000"
@@ -59,6 +60,18 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      API_URL: http://backend:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
 
 volumes:
   pgdata:
