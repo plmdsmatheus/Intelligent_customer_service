@@ -1,11 +1,11 @@
 import { useMutation } from "@tanstack/react-query"
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Aviso, Botao, Campo, Link } from "@/components/chat/controles"
+import { Cabecalho } from "@/components/Cabecalho"
 import { Estacao, type Situacao } from "@/components/chat/Estacao"
 import { Protocolo } from "@/components/chat/Protocolo"
 import { AVISO_DE_ESPERA, ErroDeEnvio, registrarSolicitacao, type Registrada } from "@/lib/api"
-import { CORES_DAS_LINHAS, corDoDepartamento } from "@/lib/departamentos"
-import { NOME_DO_PRODUTO } from "@/lib/marca"
+import { corDoDepartamento } from "@/lib/departamentos"
 import { guardarRascunho, lerRascunho, RASCUNHO_VAZIO } from "@/lib/rascunho"
 import {
   etapaDo,
@@ -182,20 +182,7 @@ export function Chat() {
 
   return (
     <div className="min-h-dvh">
-      <header className="bg-foreground text-background">
-        <div className="mx-auto max-w-xl px-5 py-5">
-          <h1 className="text-[1.65rem] leading-tight font-extrabold text-balance">
-            Sua solicitação a caminho
-          </h1>
-          <p className="mt-0.5 text-sm text-background/80">{NOME_DO_PRODUTO}</p>
-        </div>
-      </header>
-      <div aria-hidden="true" className="flex h-2.5">
-        {CORES_DAS_LINHAS.map((linha) => (
-          <span key={linha} className="flex-1" style={{ backgroundColor: linha }} />
-        ))}
-      </div>
-
+      <Cabecalho titulo="Sua solicitação a caminho" />
       <main className="mx-auto max-w-xl px-5 pt-8 pb-12">
         <ol>
           <Estacao
