@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 from django.db.models.signals import pre_delete
@@ -36,6 +37,11 @@ class Departamento(models.Model):
 
     def __str__(self):
         return self.nome
+
+    def clean(self):
+        # A constraint já garante no banco; aqui o formulário do Admin mostra o erro
+        if self.padrao and not self.ativo:
+            raise ValidationError({"ativo": "O departamento padrão não pode ser desativado."})
 
 
 # Signal em vez de sobrescrever delete(): também cobre exclusões em lote (queryset e Admin).

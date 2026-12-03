@@ -1,9 +1,13 @@
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.contrib.auth.models import User
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from atendimento.models import Departamento
+from atendimento.models import Departamento, PerfilAtendente
 
 PADRAO = "atendimento-geral"
+# Senha previsível: só para demonstração em desenvolvimento
+SENHA_DEMO = "{slug}2026$"
 
 DEPARTAMENTOS = [
     (
@@ -41,8 +45,18 @@ DEPARTAMENTOS = [
 class Command(BaseCommand):
     help = "Cria os departamentos iniciais sem sobrescrever o que já existe."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--demo",
+            action="store_true",
+            help="Cria um atendente por departamento, com senha previsível (só com DEBUG).",
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
+        if options["demo"] and not settings.DEBUG:
+            raise CommandError("--demo só pode ser usado em desenvolvimento (DJANGO_DEBUG=true).")
+
         criados = 0
         for slug, nome, descricao in DEPARTAMENTOS:
             # Só marca como padrão se a equipe ainda não tiver definido outro
@@ -53,3 +67,20 @@ class Command(BaseCommand):
             )
             criados += criado
         self.stdout.write(self.style.SUCCESS(f"{criados} departamento(s) criado(s)."))
+
+        if options["demo"]:
+            self._criar_atendentes()
+
+    def _criar_atendentes(self):
+        criados = 0
+        for slug, _, _ in DEPARTAMENTOS:
+            usuario, criado = User.objects.get_or_create(username=slug)
+            # Usuário que já existe não é tocado: nem senha, nem departamentos
+            if not criado:
+                continue
+            usuario.set_password(SENHA_DEMO.format(slug=slug))
+            usuario.save()
+            perfil = PerfilAtendente.objects.create(usuario=usuario)
+            perfil.departamentos.add(Departamento.objects.get(slug=slug))
+            criados += 1
+        self.stdout.write(self.style.SUCCESS(f"{criados} atendente(s) de demonstração criado(s)."))
