@@ -1,5 +1,11 @@
+import os
+
 import pytest
-from django.core.cache import cache
+import redis
+from django.core.cache import caches
+
+# Banco 15 do Redis: os testes nunca apagam os contadores do ambiente de desenvolvimento
+REDIS_TESTE = os.environ.get("REDIS_URL", "redis://localhost:6380/0").rsplit("/", 1)[0] + "/15"
 
 
 @pytest.fixture(autouse=True)
@@ -9,6 +15,12 @@ def sem_chave_real(settings):
 
 
 @pytest.fixture(autouse=True)
-def cache_limpo():
+def cache_limpo(settings):
     """Os contadores do rate limit ficam no cache e não podem vazar entre testes."""
-    cache.clear()
+    settings.CACHES = {
+        nome: {**config, "LOCATION": REDIS_TESTE} if "Redis" in config["BACKEND"] else config
+        for nome, config in settings.CACHES.items()
+    }
+    redis.from_url(REDIS_TESTE).flushdb()
+    for nome in settings.CACHES:
+        caches[nome].clear()
