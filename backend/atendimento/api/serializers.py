@@ -39,6 +39,8 @@ class SolicitacaoRegistradaSerializer(serializers.Serializer):
 
     protocolo = serializers.CharField()
     departamento = serializers.CharField(source="departamento.nome")
+    # Identificador estável, usado pelo chat para escolher a cor do departamento
+    departamento_slug = serializers.CharField(source="departamento.slug")
     resposta = serializers.CharField(source="dados.resposta")
 
 
