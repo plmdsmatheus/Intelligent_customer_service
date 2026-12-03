@@ -1,9 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { MemoryRouter, useLocation } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { App } from "@/App"
+import { lerSessao } from "@/lib/sessao"
 
 const SENHA = " senha-de-teste "
 const ANA = {
@@ -64,6 +65,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  focusManager.setFocused(undefined)
   vi.useRealTimers()
   vi.unstubAllGlobals()
   sessionStorage.clear()
@@ -367,5 +369,64 @@ describe("renovação da sessão", () => {
     api.refresh = renovar
     await usuario.click(botao("Tentar novamente"))
     expect(await screen.findByText("Ana Souza")).toBeInTheDocument()
+  })
+})
+
+describe("sair durante uma renovação", () => {
+  /** Dashboard aberto, acesso vencido e a renovação esperando a resposta do servidor. */
+  async function renovandoAoFundo() {
+    const tela = abrir()
+    await entrar(tela.usuario)
+    await screen.findByText("Ana Souza")
+    validos.clear()
+    let responder!: (resposta: Response) => void
+    api.refresh = () => new Promise<Response>((resolver) => (responder = resolver))
+    // Voltar para a aba faz o dashboard consultar os dados de novo
+    act(() => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+    })
+    await vi.waitFor(() => expect(chamadas("/api/auth/refresh/")).toHaveLength(1))
+    await tela.usuario.click(botao("Sair"))
+
+    const chegar = (resposta: Response) =>
+      act(async () => {
+        responder(resposta)
+        await new Promise((resolver) => setTimeout(resolver, 20))
+      })
+    return { ...tela, chegar }
+  }
+
+  async function entrarOutraPessoa(usuario: UserEvent) {
+    perfil = { ...ANA, usuario: "bruno", nome: "Bruno Lima" }
+    api.token = async () => {
+      validos.add("acesso-bruno")
+      return json({ access: "acesso-bruno", refresh: "renovacao-bruno" })
+    }
+    await entrar(usuario, "bruno")
+    await screen.findByText("Bruno Lima")
+  }
+
+  it("a resposta atrasada não traz a sessão de volta", async () => {
+    const { chegar } = await renovandoAoFundo()
+
+    await chegar(json({ access: "acesso-2" }))
+
+    expect(lerSessao()).toBeNull()
+    expect(endereco()).toBe("/login")
+  })
+
+  it.each([
+    ["aceita", () => json({ access: "acesso-2" })],
+    ["recusada", () => json({ detail: "Token expirado." }, 401)],
+  ])("a renovação antiga %s não mexe na sessão de quem entrou depois", async (_, resposta) => {
+    const { usuario, chegar } = await renovandoAoFundo()
+    await entrarOutraPessoa(usuario)
+
+    await chegar(resposta())
+
+    expect(lerSessao()).toEqual({ access: "acesso-bruno", refresh: "renovacao-bruno" })
+    expect(screen.getByText("Bruno Lima")).toBeInTheDocument()
+    expect(endereco()).toBe("/dashboard")
   })
 })
