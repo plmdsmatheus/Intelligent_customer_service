@@ -9,6 +9,7 @@ dependencies = [
     "drf-spectacular (>=0.28,<1.0)",
     "psycopg[binary] (>=3.2,<4.0)",
     "groq (>=0.30)",
+    "redis (>=5.2)",
 ]
 
 [tool.poetry]

@@ -15,6 +15,20 @@ services:
       timeout: 3s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    # AOF: os contadores do rate limit também sobrevivem ao reinício do próprio Redis
+    command: redis-server --appendonly yes
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
   backend:
     build: ./backend
     # Mesmo usuário do host, para arquivos gerados (ex.: migrations) não ficarem como root
@@ -34,6 +48,7 @@ services:
       THROTTLE_CHAT_MINUTO: ${THROTTLE_CHAT_MINUTO:-5/min}
       THROTTLE_CHAT_HORA: ${THROTTLE_CHAT_HORA:-30/hour}
       NUM_PROXIES: ${NUM_PROXIES:-0}
+      REDIS_URL: redis://redis:6379/0
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
@@ -41,6 +56,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
 
 volumes:
   pgdata:
+  redisdata:
