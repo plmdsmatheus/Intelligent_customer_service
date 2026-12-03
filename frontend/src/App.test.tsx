@@ -8,7 +8,8 @@ describe("rotas", () => {
   it.each([
     ["/", "Sua solicitação a caminho"],
     ["/login", "Entrar"],
-    ["/dashboard", "Solicitações"],
+    // Sem sessão, a área da equipe pede o login
+    ["/dashboard", "Entrar"],
     ["/nao-existe", "Sua solicitação a caminho"],
   ])("%s mostra a tela %s", (rota, titulo) => {
     render(
