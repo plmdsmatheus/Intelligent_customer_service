@@ -5,15 +5,18 @@ from types import SimpleNamespace
 class ClienteFalso:
     """Imita a parte do SDK da Groq que o serviço usa: chat.completions.create()."""
 
-    def __init__(self, conteudo=None, erro=None, sem_escolhas=False):
+    def __init__(self, conteudo=None, erro=None, sem_escolhas=False, ao_chamar=None):
         self.conteudo = conteudo
         self.erro = erro
         self.sem_escolhas = sem_escolhas
+        self.ao_chamar = ao_chamar
         self.chamadas = []
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
 
     def _create(self, **kwargs):
         self.chamadas.append(kwargs)
+        if self.ao_chamar:
+            self.ao_chamar()
         if self.erro:
             raise self.erro
         escolha = SimpleNamespace(message=SimpleNamespace(content=self.conteudo))

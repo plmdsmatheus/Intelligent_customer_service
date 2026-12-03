@@ -5,6 +5,7 @@ import groq
 import httpx
 import pytest
 from django.core.management import call_command
+from django.db import connection
 
 from atendimento.models import Solicitacao
 from atendimento.services import registro
@@ -140,3 +141,56 @@ def test_falha_da_ia_nao_perde_a_solicitacao():
     assert solicitacao.origem == Solicitacao.Origem.CONTINGENCIA
     assert "APIConnectionError" in solicitacao.dados["classificacao"]["erro"]
     assert "departamento Atendimento Geral" in solicitacao.dados["resposta"]
+
+
+class Interrupcao(BaseException):
+    """Simula o processo sendo encerrado: não é capturada pela contingência."""
+
+
+# transaction=True: sem a transação que envolve cada teste, dá para provar que houve commit
+@pytest.mark.django_db(transaction=True)
+class TestGravaAntesDeChamarAIa:
+    def test_solicitacao_ja_esta_confirmada_no_banco_durante_a_chamada(self):
+        durante = {}
+
+        def espiar():
+            salva = Solicitacao.objects.select_related("departamento").get()
+            durante.update(
+                em_transacao=connection.in_atomic_block,
+                departamento=salva.departamento.slug,
+                assunto=salva.assunto,
+                prioridade=salva.prioridade,
+                origem=salva.origem,
+                entrada=salva.dados["entrada"],
+            )
+
+        registrar_exemplo(ClienteFalso(resposta(), ao_chamar=espiar))
+
+        assert durante == {
+            "em_transacao": False,
+            "departamento": "atendimento-geral",
+            "assunto": "Triagem manual",
+            "prioridade": "media",
+            "origem": "contingencia",
+            "entrada": ENTRADA,
+        }
+
+    def test_mensagem_sobrevive_se_o_processo_morrer_durante_a_chamada(self):
+        with pytest.raises(Interrupcao):
+            registrar_exemplo(ClienteFalso(erro=Interrupcao()))
+
+        salva = Solicitacao.objects.get()
+        assert salva.mensagem == ENTRADA["mensagem"]
+        assert salva.origem == Solicitacao.Origem.CONTINGENCIA
+        assert salva.protocolo in salva.dados["resposta"]
+        assert "departamento Atendimento Geral" in salva.dados["resposta"]
+
+    def test_a_classificacao_atualiza_o_mesmo_registro(self):
+        solicitacao = registrar_exemplo()
+
+        salva = Solicitacao.objects.get()
+        assert salva.pk == solicitacao.pk
+        assert salva.protocolo == solicitacao.protocolo
+        assert salva.departamento.slug == "financeiro"
+        assert salva.origem == Solicitacao.Origem.IA
+        assert "departamento Financeiro" in salva.dados["resposta"]
