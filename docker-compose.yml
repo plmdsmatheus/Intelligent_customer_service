@@ -31,6 +31,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-atendimento}
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+      THROTTLE_CHAT_MINUTO: ${THROTTLE_CHAT_MINUTO:-5/min}
+      THROTTLE_CHAT_HORA: ${THROTTLE_CHAT_HORA:-30/hour}
+      NUM_PROXIES: ${NUM_PROXIES:-0}
     ports:
       - "127.0.0.1:8000:8000"
     volumes:

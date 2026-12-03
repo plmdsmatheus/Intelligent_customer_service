@@ -88,6 +88,12 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_THROTTLE_RATES": {
+        "chat_minuto": os.environ.get("THROTTLE_CHAT_MINUTO", "5/min"),
+        "chat_hora": os.environ.get("THROTTLE_CHAT_HORA", "30/hour"),
+    },
+    # Quantos proxies confiáveis há na frente do backend. Com 0, X-Forwarded-For é ignorado
+    "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")),
 }
 
 SPECTACULAR_SETTINGS = {
