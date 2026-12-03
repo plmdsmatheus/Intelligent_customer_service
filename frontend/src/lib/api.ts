@@ -8,17 +8,21 @@ export type Registrada = {
 }
 
 /** Erro com texto pronto para o assinante. */
-export class ErroDeEnvio extends Error {}
+export class ErroDeEnvio extends Error {
+  /** Segundos até o servidor aceitar um novo envio, quando ele informa. */
+  readonly esperaEmSegundos?: number
+
+  constructor(mensagem: string, esperaEmSegundos?: number) {
+    super(mensagem)
+    this.esperaEmSegundos = esperaEmSegundos
+  }
+}
+
+/** Sem número: o tempo restante aparece no botão e a frase não fica desatualizada. */
+export const AVISO_DE_ESPERA =
+  "Muitos envios em pouco tempo. Aguarde a contagem para tentar novamente."
 
 const FALHA = "Não foi possível enviar. Sua mensagem continua aqui; tente novamente."
-
-function espera(cabecalho: string | null) {
-  const segundos = Number(cabecalho)
-  if (!segundos) return "alguns minutos"
-  if (segundos < 60) return `${segundos} segundos`
-  const minutos = Math.ceil(segundos / 60)
-  return minutos === 1 ? "1 minuto" : `${minutos} minutos`
-}
 
 export async function registrarSolicitacao(dados: Dados): Promise<Registrada> {
   // Sem limite de tempo no navegador: o backend pode esperar a cota da IA por mais de um minuto
@@ -31,8 +35,11 @@ export async function registrarSolicitacao(dados: Dados): Promise<Registrada> {
   })
 
   if (resposta.status === 429) {
-    const quando = espera(resposta.headers.get("Retry-After"))
-    throw new ErroDeEnvio(`Muitos envios em pouco tempo. Tente novamente em ${quando}.`)
+    const segundos = Number(resposta.headers.get("Retry-After")) || undefined
+    const aviso = segundos
+      ? AVISO_DE_ESPERA
+      : "Muitos envios em pouco tempo. Tente novamente em alguns minutos."
+    throw new ErroDeEnvio(aviso, segundos)
   }
 
   const corpo = await resposta.json().catch(() => null)

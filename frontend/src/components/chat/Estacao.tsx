@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { ReactNode, Ref } from "react"
 import { cn } from "@/lib/utils"
 
 export type Situacao = "feita" | "atual" | "adiante"
@@ -6,25 +6,40 @@ export type Situacao = "feita" | "atual" | "adiante"
 type Props = {
   titulo: string
   situacao: Situacao
-  /** Cor da estação de destino, quando a solicitação chega a um departamento. */
-  cor?: string
   /** Trecho da linha que desce desta estação até a próxima. */
   trecho?: "percorrido" | "adiante" | "chegando" | "nenhum"
-  departamento?: string
   corDoTrecho?: string
+  /** Estação final já alcançada: vira o terminal, na cor do departamento. */
+  terminal?: { cor: string; placa: ReactNode }
+  departamento?: string
   acao?: ReactNode
   children?: ReactNode
+  className?: string
+  ref?: Ref<HTMLLIElement>
 }
 
 export function Estacao(props: Props) {
-  const { titulo, situacao, cor, trecho = "nenhum", departamento, corDoTrecho, acao, children } =
-    props
+  const { titulo, situacao, trecho = "nenhum", corDoTrecho, terminal } = props
+
+  const nomeDaEstacao = (
+    <h2
+      className={cn(
+        "text-xl leading-tight font-extrabold",
+        situacao === "adiante" && "text-muted-foreground",
+        // Sobre a cor da linha, texto grande e em negrito para manter o contraste
+        terminal && "font-bold",
+      )}
+    >
+      {titulo}
+    </h2>
+  )
 
   return (
     <li
+      ref={props.ref}
       aria-current={situacao === "atual" ? "step" : undefined}
-      data-departamento={departamento}
-      className="relative pb-7 pl-14 last:pb-0"
+      data-departamento={props.departamento}
+      className={cn("relative scroll-mt-4 pb-7 pl-14 last:pb-0", props.className)}
     >
       {trecho !== "nenhum" && (
         <span
@@ -38,28 +53,37 @@ export function Estacao(props: Props) {
           style={trecho === "chegando" ? { backgroundColor: corDoTrecho } : undefined}
         />
       )}
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute top-0 left-0 size-[34px] rounded-full border-8 bg-background",
-          situacao === "feita" && "border-foreground bg-foreground",
-          situacao === "atual" && "border-primary ring-6 ring-primary-claro",
-          situacao === "adiante" && "border-trilho",
-        )}
-        style={cor ? { borderColor: cor, boxShadow: "none" } : undefined}
-      />
-      <div className="flex min-h-[34px] items-center justify-between gap-3">
-        <h2
-          className={cn(
-            "text-xl leading-tight font-extrabold",
-            situacao === "adiante" && "text-muted-foreground",
-          )}
+      {terminal ? (
+        // Placa de sinalização: faixa sem cantos arredondados, que a linha alcança por cima
+        <div
+          className="relative -mr-5 -ml-19 py-5 pr-5 pl-19 text-white"
+          style={{ backgroundColor: terminal.cor }}
         >
-          {titulo}
-        </h2>
-        {acao}
-      </div>
-      {children}
+          <span
+            aria-hidden="true"
+            className="absolute top-6 left-[17px] size-10 rounded-full border-[12px] border-white"
+          />
+          {terminal.placa}
+          {nomeDaEstacao}
+        </div>
+      ) : (
+        <>
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute top-0 left-0 size-[34px] rounded-full border-8 bg-background",
+              situacao === "feita" && "border-foreground bg-foreground",
+              situacao === "atual" && "border-primary ring-6 ring-primary-claro",
+              situacao === "adiante" && "border-trilho",
+            )}
+          />
+          <div className="flex min-h-[34px] items-center justify-between gap-3">
+            {nomeDaEstacao}
+            {props.acao}
+          </div>
+        </>
+      )}
+      {props.children}
     </li>
   )
 }

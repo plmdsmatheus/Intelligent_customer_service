@@ -7,7 +7,8 @@ export function Botao({ className, ...props }: ComponentProps<"button">) {
       className={cn(
         "min-h-13 w-full rounded-md bg-primary px-5 py-3 text-lg font-extrabold text-primary-foreground",
         "transition-colors hover:bg-primary-forte focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary",
-        "disabled:cursor-wait disabled:bg-muted-foreground",
+        // aria-disabled em vez de disabled: o botão ocupado não perde o foco do teclado
+        "aria-disabled:cursor-wait aria-disabled:bg-muted-foreground",
         className,
       )}
       {...props}
