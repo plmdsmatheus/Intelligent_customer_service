@@ -28,7 +28,8 @@ export function Login() {
     networkMode: "always",
     onSuccess: (sessao) => {
       guardarSessao(sessao)
-      cliente.removeQueries({ queryKey: ["eu"] })
+      // Nada do que o usuário anterior desta aba consultou pode aparecer
+      cliente.removeQueries()
       navegar(destino, { replace: true })
     },
     onError: (falha) => {

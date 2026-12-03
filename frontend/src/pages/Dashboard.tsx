@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Navigate, useLocation, useNavigate } from "react-router"
 import { Cabecalho } from "@/components/Cabecalho"
 import { Aviso, Botao } from "@/components/chat/controles"
+import { Solicitacoes, useSolicitacoes } from "@/components/dashboard/Solicitacoes"
 import { corDoDepartamento } from "@/lib/departamentos"
 import { buscarDaEquipe, SessaoExpirada, type Usuario } from "@/lib/equipe"
 import { apagarSessao, lerSessao } from "@/lib/sessao"
@@ -19,8 +20,12 @@ export function Dashboard() {
     networkMode: "always",
   })
 
+  const solicitacoes = useSolicitacoes(eu.data)
+
   const de = local.pathname + local.search
-  const expirada = eu.error instanceof SessaoExpirada
+  const expirada = [eu, solicitacoes.lista, solicitacoes.resumo].some(
+    (pedido) => pedido.error instanceof SessaoExpirada,
+  )
   if (expirada || !sessao) {
     return <Navigate to="/login" replace state={{ de, expirada }} />
   }
@@ -50,9 +55,9 @@ export function Dashboard() {
         {eu.data && <Identificacao usuario={eu.data} />}
       </Cabecalho>
 
-      <main className="mx-auto max-w-6xl px-5 pt-8 pb-12">
+      <main className="mx-auto max-w-6xl px-5 pt-6 pb-12">
         {eu.data ? (
-          <p className="text-muted-foreground">A lista de solicitações entra na próxima etapa.</p>
+          <Solicitacoes usuario={eu.data} {...solicitacoes} />
         ) : eu.error ? (
           <div className="max-w-sm space-y-3">
             <Aviso>Não foi possível carregar seus dados.</Aviso>

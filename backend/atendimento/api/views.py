@@ -1,4 +1,4 @@
-from django.db.models import Count
+from django.db.models import Case, Count, When
 from django.http import Http404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -40,6 +40,16 @@ class Paginacao(PageNumberPagination):
     page_size = 20
 
 
+def por_urgencia():
+    """O que falta resolver primeiro; dentro de cada grupo, prioridade e data."""
+    Prioridade = Solicitacao.Prioridade
+    # Prioridade é texto no banco, então o peso de cada uma precisa ser declarado
+    sequencia = (Prioridade.URGENTE, Prioridade.ALTA, Prioridade.MEDIA, Prioridade.BAIXA)
+    resolvida = Case(When(status=Solicitacao.Status.RESOLVIDA, then=1), default=0)
+    peso = Case(*(When(prioridade=valor, then=posicao) for posicao, valor in enumerate(sequencia)))
+    return resolvida, peso, "-criado_em", "-id"
+
+
 class SolicitacoesView(ListAPIView):
     """POST é a rota pública do chat; GET é a lista da equipe."""
 
@@ -64,7 +74,7 @@ class SolicitacoesView(ListAPIView):
         return (
             solicitacoes_filtradas(self.request)
             .select_related("departamento")
-            .order_by("-criado_em", "-id")
+            .order_by(*por_urgencia())
         )
 
     @extend_schema(parameters=FILTROS, summary="Lista as solicitações visíveis ao atendente")

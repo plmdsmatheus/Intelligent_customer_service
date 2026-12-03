@@ -1,0 +1,61 @@
+import type { Usuario } from "@/lib/equipe"
+
+export const PRIORIDADES = { urgente: "Urgente", alta: "Alta", media: "Média", baixa: "Baixa" }
+export const STATUS = { aberta: "Aberta", em_andamento: "Em andamento", resolvida: "Resolvida" }
+export const POR_PAGINA = 20
+
+export type Prioridade = keyof typeof PRIORIDADES
+export type Status = keyof typeof STATUS
+export type Departamento = Usuario["departamentos"][number]
+
+export type Solicitacao = {
+  id: number
+  protocolo: string
+  nome: string
+  departamento: Departamento
+  assunto: string
+  prioridade: Prioridade
+  status: Status
+  origem: "ia" | "contingencia" | "manual"
+  criado_em: string
+}
+
+export type Pagina = { count: number; results: Solicitacao[] }
+
+export type Resumo = {
+  total: number
+  contingencia: number
+  por_status: Partial<Record<Status, number>>
+  por_prioridade: Partial<Record<Prioridade, number>>
+}
+
+export type Filtros = { departamento: string; prioridade: string; status: string }
+
+export const SEM_FILTROS: Filtros = { departamento: "", prioridade: "", status: "" }
+
+/** O endereço é editável pelo usuário: só entra o que a API aceita. */
+export function lerEndereco(parametros: URLSearchParams, departamentos: Departamento[]) {
+  const aceito = (nome: keyof Filtros, validos: string[]) => {
+    const valor = parametros.get(nome) ?? ""
+    return validos.includes(valor) ? valor : ""
+  }
+  const pagina = parametros.get("pagina") ?? ""
+  return {
+    filtros: {
+      departamento: aceito("departamento", departamentos.map((d) => d.slug)),
+      prioridade: aceito("prioridade", Object.keys(PRIORIDADES)),
+      status: aceito("status", Object.keys(STATUS)),
+    },
+    pagina: /^[1-9]\d*$/.test(pagina) ? Number(pagina) : 1,
+  }
+}
+
+/** Monta "?a=1&b=2" sem os valores vazios, ou texto vazio. */
+export function consulta(valores: Record<string, string | number | undefined>) {
+  const parametros = new URLSearchParams()
+  for (const [nome, valor] of Object.entries(valores)) {
+    if (valor) parametros.set(nome, String(valor))
+  }
+  const texto = parametros.toString()
+  return texto && `?${texto}`
+}

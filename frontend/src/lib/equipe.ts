@@ -55,6 +55,15 @@ export async function entrar(credenciais: { usuario: string; senha: string }): P
   return corpo as Sessao
 }
 
+export class ErroDaApi extends Error {
+  readonly status: number
+
+  constructor(status: number) {
+    super("Falha ao consultar a API.")
+    this.status = status
+  }
+}
+
 /** Só a recusa do servidor encerra a sessão; falha de rede ou 500 mantém o login. */
 async function renovar(sessao: Sessao): Promise<string> {
   const resposta = await enviarJson("/api/auth/refresh/", { refresh: sessao.refresh })
@@ -70,13 +79,26 @@ async function renovar(sessao: Sessao): Promise<string> {
   return corpo.access
 }
 
+let renovacao: { refresh: string; acesso: Promise<string> } | null = null
+
+/** Lista, contadores e perfil vencem juntos: todos esperam a mesma renovação. */
+function renovarUmaVez(sessao: Sessao) {
+  if (renovacao?.refresh !== sessao.refresh) {
+    const acesso = renovar(sessao).finally(() => {
+      renovacao = null
+    })
+    renovacao = { refresh: sessao.refresh, acesso }
+  }
+  return renovacao.acesso
+}
+
 export async function buscarDaEquipe<T>(url: string): Promise<T> {
   const sessao = lerSessao()
   if (!sessao) throw new SessaoExpirada()
   const pedir = (access: string) => fetch(url, { headers: { Authorization: `Bearer ${access}` } })
 
   let resposta = await pedir(sessao.access)
-  if (resposta.status === 401) resposta = await pedir(await renovar(sessao))
-  if (!resposta.ok) throw new Error("Falha ao consultar a API.")
+  if (resposta.status === 401) resposta = await pedir(await renovarUmaVez(sessao))
+  if (!resposta.ok) throw new ErroDaApi(resposta.status)
   return (await resposta.json()) as T
 }
