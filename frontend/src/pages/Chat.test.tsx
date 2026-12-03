@@ -172,7 +172,7 @@ describe("revisão", () => {
     await usuario.click(botao(acao))
     await usuario.clear(campo(nomeDoCampo))
     await usuario.type(campo(nomeDoCampo), novo)
-    await usuario.click(botao(/^(Continuar|Revisar antes de enviar)$/))
+    await usuario.click(botao("Voltar à revisão"))
 
     expect(screen.getByText(novo)).toBeInTheDocument()
     expect(botao("Enviar solicitação")).toBeInTheDocument()
@@ -238,7 +238,7 @@ describe("envio", () => {
     })
 
     expect(servidor).toHaveBeenCalledOnce()
-    expect(botao("Enviando…")).toBeDisabled()
+    expect(botao("Enviando…")).toHaveAttribute("aria-disabled", "true")
     expect(screen.queryByRole("button", { name: /^Editar/ })).not.toBeInTheDocument()
     expect(screen.queryByText(/demorando/)).not.toBeInTheDocument()
 
@@ -338,4 +338,142 @@ describe("rascunho", () => {
       expect(campo("Seu nome")).toHaveValue("")
     },
   )
+})
+
+describe("correções da revisão de design", () => {
+  it.each([
+    ["", "123", "Telefone com DDD"],
+    ["ana@", "", "E-mail"],
+    ["", "", "E-mail"],
+  ])("erro no contato (%j, %j) foca o campo %s", async (email, telefone, alvo) => {
+    const { usuario } = abrir()
+    await informarNome(usuario)
+    if (email) await usuario.type(campo("E-mail"), email)
+    if (telefone) await usuario.type(campo("Telefone com DDD"), telefone)
+
+    await continuar(usuario)
+
+    expect(campo(alvo)).toHaveFocus()
+  })
+
+  it("antes de chegar à revisão os botões continuam avançando", async () => {
+    const { usuario } = abrir()
+    await informarNome(usuario)
+
+    await usuario.click(botao("Editar nome"))
+
+    expect(botao("Continuar")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Voltar à revisão" })).not.toBeInTheDocument()
+  })
+
+  it("a região de status já existe antes do envio, para ser anunciada", async () => {
+    const { usuario } = abrir()
+
+    await ateARevisao(usuario)
+
+    expect(screen.getByRole("status")).toBeEmptyDOMElement()
+  })
+
+  it("o foco fica no botão enquanto envia e depois de uma falha", async () => {
+    servidor.mockImplementationOnce(async () => new Response("", { status: 500 }))
+    const { usuario } = abrir()
+    await ateARevisao(usuario)
+
+    await enviar(usuario)
+    await screen.findByRole("alert")
+
+    expect(botao("Enviar solicitação")).toHaveFocus()
+    expect(botao("Enviar solicitação")).toBeEnabled()
+  })
+
+  it("na chegada, mostra o destino no topo e anuncia protocolo e resposta", async () => {
+    const rolar = vi.fn()
+    Element.prototype.scrollIntoView = rolar
+    const { usuario } = abrir()
+    await ateARevisao(usuario)
+
+    await enviar(usuario)
+    await screen.findByText(REGISTRADA.protocolo)
+
+    const destino = screen.getAllByRole("listitem")[4]
+    expect(rolar).toHaveBeenCalledWith({ block: "start" })
+    expect(rolar.mock.contexts).toContain(destino)
+    expect(document.activeElement).toHaveTextContent("Suporte Técnico")
+    expect(document.activeElement).toHaveAccessibleDescription(
+      new RegExp(`${REGISTRADA.protocolo}.*entrará em contato`),
+    )
+    expect(screen.getAllByRole("listitem")[3]).toHaveTextContent("Enviada")
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView")
+  })
+})
+
+describe("espera do limite de envios", () => {
+  async function bloquear(cabecalhos: Record<string, string>) {
+    servidor.mockImplementationOnce(async () => json({}, 429, cabecalhos))
+    const tela = abrir()
+    await ateARevisao(tela.usuario)
+    vi.useFakeTimers()
+    await act(async () => {
+      fireEvent.click(botao("Enviar solicitação"))
+      await vi.advanceTimersByTimeAsync(10)
+    })
+    return tela
+  }
+
+  const passar = (segundos: number) => act(() => vi.advanceTimersByTimeAsync(segundos * 1000))
+
+  it("faz contagem regressiva e não deixa reenviar antes da hora", async () => {
+    await bloquear({ "Retry-After": "45" })
+
+    expect(botao("Aguarde 45 s")).toHaveAttribute("aria-disabled", "true")
+    await passar(5)
+    fireEvent.click(botao("Aguarde 40 s"))
+
+    expect(servidor).toHaveBeenCalledOnce()
+    // O aviso é anunciado uma vez só; quem conta é o botão
+    expect(screen.getByRole("alert")).toHaveTextContent("Tente novamente em 45 segundos.")
+  })
+
+  it("libera o envio quando a espera acaba", async () => {
+    await bloquear({ "Retry-After": "45" })
+
+    await passar(46)
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    expect(screen.getByRole("status")).toHaveTextContent("Você já pode tentar novamente.")
+    await act(async () => {
+      fireEvent.click(botao("Enviar solicitação"))
+      await vi.advanceTimersByTimeAsync(10)
+    })
+    expect(servidor).toHaveBeenCalledTimes(2)
+  })
+
+  it("mostra minutos e segundos nas esperas longas", async () => {
+    await bloquear({ "Retry-After": "1800" })
+
+    await passar(61)
+
+    expect(botao("Aguarde 28 min 59 s")).toBeInTheDocument()
+  })
+
+  it("a espera continua valendo depois de editar um item", async () => {
+    await bloquear({ "Retry-After": "45" })
+
+    await act(async () => {
+      fireEvent.click(botao("Editar mensagem"))
+    })
+    await passar(5)
+    await act(async () => {
+      fireEvent.click(botao("Voltar à revisão"))
+    })
+
+    expect(botao("Aguarde 40 s")).toBeInTheDocument()
+  })
+
+  it("sem tempo informado pelo servidor, o botão continua disponível", async () => {
+    await bloquear({})
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Tente novamente em alguns minutos.")
+    expect(botao("Enviar solicitação")).not.toHaveAttribute("aria-disabled", "true")
+  })
 })
