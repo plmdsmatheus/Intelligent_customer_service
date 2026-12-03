@@ -66,7 +66,11 @@ export function Campo(props: CampoProps) {
         {rotulo}
       </label>
       {multilinha ? (
-        <textarea {...comum} rows={5} className={cn(CAIXA, "resize-y leading-snug")} />
+        // Cresce com o texto onde há field-sizing; nos demais navegadores fica na altura mínima
+        <textarea
+          {...comum}
+          className={cn(CAIXA, "field-sizing-content max-h-[60vh] min-h-36 resize-y leading-snug")}
+        />
       ) : (
         <input {...comum} {...resto} />
       )}

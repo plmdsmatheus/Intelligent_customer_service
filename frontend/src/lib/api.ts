@@ -1,4 +1,4 @@
-import { aparar, type Dados } from "@/lib/solicitacao"
+import { aparar, erroDoServidor, type Dados, type Erro } from "@/lib/solicitacao"
 
 export type Registrada = {
   protocolo: string
@@ -12,9 +12,13 @@ export class ErroDeEnvio extends Error {
   /** Segundos até o servidor aceitar um novo envio, quando ele informa. */
   readonly esperaEmSegundos?: number
 
-  constructor(mensagem: string, esperaEmSegundos?: number) {
+  /** Campo recusado pelo servidor, para o chat abrir a estação certa. */
+  readonly recusado?: Erro
+
+  constructor(mensagem: string, detalhes: { esperaEmSegundos?: number; recusado?: Erro } = {}) {
     super(mensagem)
-    this.esperaEmSegundos = esperaEmSegundos
+    this.esperaEmSegundos = detalhes.esperaEmSegundos
+    this.recusado = detalhes.recusado
   }
 }
 
@@ -39,13 +43,14 @@ export async function registrarSolicitacao(dados: Dados): Promise<Registrada> {
     const aviso = segundos
       ? AVISO_DE_ESPERA
       : "Muitos envios em pouco tempo. Tente novamente em alguns minutos."
-    throw new ErroDeEnvio(aviso, segundos)
+    throw new ErroDeEnvio(aviso, { esperaEmSegundos: segundos })
   }
 
   const corpo = await resposta.json().catch(() => null)
   if (resposta.status === 400 && corpo) {
-    const motivos = Object.values(corpo as Record<string, string[]>).flat()
-    throw new ErroDeEnvio(motivos.join(" ") || FALHA)
+    const recusas = corpo as Record<string, string[]>
+    const motivos = Object.values(recusas).flat()
+    throw new ErroDeEnvio(motivos.join(" ") || FALHA, { recusado: erroDoServidor(recusas) })
   }
   if (!resposta.ok || !corpo) throw new ErroDeEnvio(FALHA)
   return corpo as Registrada

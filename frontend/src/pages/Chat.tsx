@@ -2,11 +2,21 @@ import { useMutation } from "@tanstack/react-query"
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Aviso, Botao, Campo, Link } from "@/components/chat/controles"
 import { Estacao, type Situacao } from "@/components/chat/Estacao"
+import { Protocolo } from "@/components/chat/Protocolo"
 import { AVISO_DE_ESPERA, ErroDeEnvio, registrarSolicitacao, type Registrada } from "@/lib/api"
 import { CORES_DAS_LINHAS, corDoDepartamento } from "@/lib/departamentos"
 import { NOME_DO_PRODUTO } from "@/lib/marca"
 import { guardarRascunho, lerRascunho, RASCUNHO_VAZIO } from "@/lib/rascunho"
-import { ETAPAS, LIMITES, validar, type Dados, type Erro, type Etapa } from "@/lib/solicitacao"
+import {
+  etapaDo,
+  ETAPAS,
+  idDoCampo,
+  LIMITES,
+  validar,
+  type Dados,
+  type Erro,
+  type Etapa,
+} from "@/lib/solicitacao"
 import { formatarEspera, useEspera } from "@/lib/useEspera"
 
 const AVISO_DE_DEMORA_MS = 8000
@@ -23,9 +33,9 @@ export function Chat() {
     // Sem rede, falhar na hora e avisar, em vez de deixar o envio pausado em silêncio
     networkMode: "always",
     onError: (falha) => {
-      if (falha instanceof ErroDeEnvio && falha.esperaEmSegundos) {
-        iniciarEspera(falha.esperaEmSegundos)
-      }
+      if (!(falha instanceof ErroDeEnvio)) return
+      if (falha.esperaEmSegundos) iniciarEspera(falha.esperaEmSegundos)
+      if (falha.recusado) abrirRecusado(falha.recusado)
     },
     onSettled: () => {
       enviando.current = false
@@ -39,6 +49,7 @@ export function Chat() {
   // Fica fora da mutação: editar um item não encurta a espera imposta pelo servidor
   const { restante, iniciar: iniciarEspera } = useEspera(liberar)
   const destino = useRef<HTMLLIElement>(null)
+  const focoPedido = useRef<string | null>(null)
   const foco = useRef<HTMLElement | null>(null)
   const moveuFoco = useRef(false)
 
@@ -54,7 +65,9 @@ export function Chat() {
   // Leva o foco à estação atual a cada avanço, mas não ao abrir a página
   useEffect(() => {
     if (!moveuFoco.current) return
-    foco.current?.focus({ preventScroll: !!registrada })
+    const pedido = focoPedido.current && document.getElementById(focoPedido.current)
+    focoPedido.current = null
+    ;(pedido || foco.current)?.focus({ preventScroll: !!registrada })
     // A mensagem pode ser longa: o destino vai para o topo, com protocolo e resposta à vista
     if (registrada) destino.current?.scrollIntoView?.({ block: "start" })
   }, [etapa, registrada])
@@ -80,6 +93,13 @@ export function Chat() {
     setRascunho((atual) => ({ ...atual, etapa: destino, alcancada: alcance }))
   }
 
+  function abrirRecusado(recusa: Erro) {
+    moveuFoco.current = true
+    focoPedido.current = idDoCampo(recusa.campo)
+    setErro(recusa)
+    setRascunho((atual) => ({ ...atual, etapa: etapaDo(recusa.campo) }))
+  }
+
   function mudar(campo: keyof Dados) {
     return (valor: string) => {
       setErro(null)
@@ -92,7 +112,7 @@ export function Chat() {
     const problema = validar(etapa, dados)
     if (problema) {
       setErro(problema)
-      document.getElementById(problema.campo === "contato" ? "email" : problema.campo)?.focus()
+      document.getElementById(idDoCampo(problema.campo))?.focus()
       return
     }
     // Quem veio editar volta ao ponto onde estava
@@ -334,12 +354,7 @@ export function Chat() {
           >
             {registrada ? (
               <div className="mt-5 space-y-4">
-                <dl id="protocolo">
-                  <dt className="text-muted-foreground">Protocolo</dt>
-                  <dd className="text-[clamp(1rem,5.6vw,1.5rem)] font-extrabold tabular-nums select-all">
-                    {registrada.protocolo}
-                  </dd>
-                </dl>
+                <Protocolo codigo={registrada.protocolo} />
                 <p id="resposta" className="leading-relaxed text-pretty">
                   {registrada.resposta}
                 </p>

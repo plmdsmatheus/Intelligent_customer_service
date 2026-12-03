@@ -38,6 +38,29 @@ export function validar(etapa: Etapa, dados: Dados): Erro | null {
   return null
 }
 
+// Chaves da resposta 400 do backend, na ordem em que aparecem na linha
+const RECUSAS: [chave: string, campo: Erro["campo"]][] = [
+  ["nome", "nome"],
+  ["email", "email"],
+  ["telefone", "telefone"],
+  ["non_field_errors", "contato"],
+  ["mensagem", "mensagem"],
+]
+
+export function erroDoServidor(recusas: Record<string, string[]>): Erro | undefined {
+  const achada = RECUSAS.find(([chave]) => recusas[chave]?.length)
+  if (!achada) return undefined
+  const [chave, campo] = achada
+  return { campo, texto: recusas[chave].join(" ") }
+}
+
+export function etapaDo(campo: Erro["campo"]): Etapa {
+  return campo === "nome" || campo === "mensagem" ? campo : "contato"
+}
+
+/** Id do elemento que recebe o foco quando o campo tem erro. */
+export const idDoCampo = (campo: Erro["campo"]) => (campo === "contato" ? "email" : campo)
+
 export const aparar = (dados: Dados): Dados => ({
   nome: dados.nome.trim(),
   email: dados.email.trim(),
