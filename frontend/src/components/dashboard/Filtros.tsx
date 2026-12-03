@@ -23,7 +23,9 @@ export function Filtros({ valores, departamentos, aoMudar }: Props) {
 
   return (
     <div className="flex flex-wrap items-end gap-3">
-      {campos.map(([nome, rotulo, todos, opcoes]) => (
+      {campos
+        .filter(([nome]) => nome !== "departamento" || departamentos.length > 0)
+        .map(([nome, rotulo, todos, opcoes]) => (
         <label key={nome} className="flex min-w-40 flex-1 flex-col gap-1 sm:flex-none">
           <span className="text-sm font-bold">{rotulo}</span>
           <select

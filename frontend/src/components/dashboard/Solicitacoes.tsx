@@ -1,48 +1,39 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
-import { useSearchParams } from "react-router"
+import { Link, useSearchParams } from "react-router"
 import { Aviso } from "@/components/chat/controles"
-import { Contadores } from "@/components/dashboard/Contadores"
 import { BOTAO_SECUNDARIO } from "@/components/dashboard/estilos"
 import { Filtros } from "@/components/dashboard/Filtros"
 import { Lista } from "@/components/dashboard/Lista"
+import { ATUALIZACAO, useResumo } from "@/lib/consultas"
 import { buscarDaEquipe, ErroDaApi, type Usuario } from "@/lib/equipe"
 import {
   consulta,
+  departamentosFiltraveis,
   lerEndereco,
   POR_PAGINA,
+  resumoEmUmaLinha,
   type Pagina,
-  type Resumo,
   type Filtros as Valores,
 } from "@/lib/solicitacoes"
 
-const OPCOES = {
-  retry: false,
-  networkMode: "always",
-  // Pausa sozinho com a aba em segundo plano
-  refetchInterval: 30_000,
-} as const
-
 export function useSolicitacoes(usuario: Usuario | undefined) {
   const [parametros, definirParametros] = useSearchParams()
-  const { filtros, pagina } = lerEndereco(parametros, usuario?.departamentos ?? [])
+  const { filtros, pagina } = lerEndereco(
+    parametros,
+    usuario ? departamentosFiltraveis(usuario) : [],
+  )
   const daLista = consulta({ ...filtros, page: pagina > 1 ? pagina : undefined })
   const doResumo = consulta(filtros)
 
   const lista = useQuery({
-    ...OPCOES,
+    ...ATUALIZACAO,
     queryKey: ["solicitacoes", daLista],
     queryFn: () => buscarDaEquipe<Pagina>(`/api/solicitacoes/${daLista}`),
     enabled: !!usuario,
     placeholderData: keepPreviousData,
   })
-  const resumo = useQuery({
-    ...OPCOES,
-    queryKey: ["resumo", doResumo],
-    queryFn: () => buscarDaEquipe<Resumo>(`/api/solicitacoes/resumo/${doResumo}`),
-    enabled: !!usuario,
-    placeholderData: keepPreviousData,
-  })
+  const resumo = useResumo(doResumo, !!usuario)
 
   /** Mudar filtro volta à primeira página, pois o total muda. */
   function irPara(novos: Valores, novaPagina = 1, substituir = false) {
@@ -78,19 +69,23 @@ export function Solicitacoes({ usuario, filtros, pagina, lista, resumo, irPara }
 
   return (
     <div className="space-y-6">
-      {resumo.data && <Contadores resumo={resumo.data} />}
-
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <Filtros valores={filtros} departamentos={usuario.departamentos} aoMudar={irPara} />
-        <button
-          type="button"
-          className={BOTAO_SECUNDARIO}
-          onClick={atualizar}
-          aria-disabled={atualizando}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <p className="text-xl font-extrabold tabular-nums">
+          {resumo.data && resumoEmUmaLinha(resumo.data)}
+        </p>
+        <Link
+          to="/indicadores"
+          className="rounded py-1 font-bold text-primary underline underline-offset-4 hover:text-primary-forte focus-visible:outline-3 focus-visible:outline-primary"
         >
-          {atualizando ? "Atualizando…" : "Atualizar"}
-        </button>
+          Ver indicadores
+        </Link>
       </div>
+
+      <Filtros
+        valores={filtros}
+        departamentos={departamentosFiltraveis(usuario)}
+        aoMudar={irPara}
+      />
 
       {lista.data && (lista.error || resumo.error) && (
         <Aviso>Não foi possível atualizar. Mostrando os últimos dados.</Aviso>
@@ -122,7 +117,7 @@ export function Solicitacoes({ usuario, filtros, pagina, lista, resumo, irPara }
       )}
 
       {paginas > 1 && (
-        <nav aria-label="Páginas" className="flex items-center gap-4">
+        <nav aria-label="Páginas" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <button
             type="button"
             className={BOTAO_SECUNDARIO}
@@ -131,7 +126,7 @@ export function Solicitacoes({ usuario, filtros, pagina, lista, resumo, irPara }
           >
             Anterior
           </button>
-          <p className="tabular-nums">
+          <p className="order-first w-full text-center tabular-nums sm:order-none sm:w-auto">
             Página {pagina} de {paginas}
           </p>
           <button
@@ -144,6 +139,17 @@ export function Solicitacoes({ usuario, filtros, pagina, lista, resumo, irPara }
           </button>
         </nav>
       )}
+
+      <div className="flex justify-center">
+        <button
+          type="button"
+          className={BOTAO_SECUNDARIO}
+          onClick={atualizar}
+          aria-disabled={atualizando}
+        >
+          {atualizando ? "Atualizando…" : "Atualizar"}
+        </button>
+      </div>
     </div>
   )
 }

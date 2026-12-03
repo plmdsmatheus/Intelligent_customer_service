@@ -18,7 +18,7 @@ export function Contadores({ resumo }: { resumo: Resumo }) {
   ]
 
   return (
-    <section aria-label="Contadores" className="flex flex-wrap gap-x-8 gap-y-3">
+    <section aria-label="Contadores" className="flex flex-wrap justify-center gap-x-8 gap-y-4 text-center">
       {grupos.map((grupo) => (
         <dl key={grupo[0][0]} className="flex flex-wrap gap-x-5 gap-y-1">
           {grupo.map(([rotulo, valor]) => (

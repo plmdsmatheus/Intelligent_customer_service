@@ -27,6 +27,19 @@ export type Resumo = {
   contingencia: number
   por_status: Partial<Record<Status, number>>
   por_prioridade: Partial<Record<Prioridade, number>>
+  urgentes_pendentes: number
+}
+
+/** Com um departamento só não há o que filtrar; o admin sempre pode. */
+export const departamentosFiltraveis = (usuario: Usuario) =>
+  usuario.admin || usuario.departamentos.length > 1 ? usuario.departamentos : []
+
+export function resumoEmUmaLinha(resumo: Resumo) {
+  const contar = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
+  return [
+    contar(resumo.por_status.aberta ?? 0, "aberta", "abertas"),
+    contar(resumo.urgentes_pendentes, "urgente", "urgentes"),
+  ].join(" · ")
 }
 
 export type Filtros = { departamento: string; prioridade: string; status: string }

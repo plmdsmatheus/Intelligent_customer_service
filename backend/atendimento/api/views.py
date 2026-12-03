@@ -138,6 +138,9 @@ class ResumoView(APIView):
                 "contingencia": consulta.filter(origem=Solicitacao.Origem.CONTINGENCIA).count(),
                 "por_status": por_status,
                 "por_prioridade": contar("prioridade", Solicitacao.Prioridade.values),
+                "urgentes_pendentes": consulta.filter(prioridade=Solicitacao.Prioridade.URGENTE)
+                .exclude(status=Solicitacao.Status.RESOLVIDA)
+                .count(),
             }
         )
 

@@ -104,3 +104,4 @@ class ResumoSerializer(serializers.Serializer):
     contingencia = serializers.IntegerField()
     por_status = serializers.DictField(child=serializers.IntegerField())
     por_prioridade = serializers.DictField(child=serializers.IntegerField())
+    urgentes_pendentes = serializers.IntegerField()
