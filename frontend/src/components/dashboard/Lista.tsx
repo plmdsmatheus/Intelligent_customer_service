@@ -1,14 +1,9 @@
 import { TriangleAlert } from "lucide-react"
+import { Link } from "react-router"
+import { formatarData } from "@/lib/datas"
 import { corDoDepartamento } from "@/lib/departamentos"
 import { PRIORIDADES, STATUS, type Prioridade, type Solicitacao } from "@/lib/solicitacoes"
 import { cn } from "@/lib/utils"
-
-const DATA = new Intl.DateTimeFormat("pt-BR", {
-  day: "2-digit",
-  month: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-})
 
 // A palavra sempre aparece; o peso visual só ajuda a achar o que é urgente
 const DESTAQUE: Record<Prioridade, string> = {
@@ -18,14 +13,27 @@ const DESTAQUE: Record<Prioridade, string> = {
   baixa: "border-2 border-trilho text-muted-foreground",
 }
 
-export function Lista({ itens }: { itens: Solicitacao[] }) {
+type Props = {
+  itens: Solicitacao[]
+  /** Solicitação com o painel aberto: a lista fica mais estreita. */
+  aberta: number | null
+  enderecoDe: (id: number) => string
+}
+
+export const idDoItem = (id: number) => `solicitacao-${id}`
+
+export function Lista({ itens, aberta, enderecoDe }: Props) {
   return (
     <ul aria-label="Solicitações" className="divide-y-2 divide-trilho border-y-2 border-trilho">
       {itens.map((item) => (
         <li
           key={item.id}
           data-departamento={item.departamento.slug}
-          className="grid gap-x-6 gap-y-1.5 py-3 md:grid-cols-[7.5rem_minmax(0,1fr)_14rem_9rem] md:items-center"
+          className={cn(
+            "grid gap-x-6 gap-y-1.5 py-3",
+            aberta ? "px-3" : "md:grid-cols-[7.5rem_minmax(0,1fr)_14rem_9rem] md:items-center",
+            aberta === item.id && "bg-primary-claro",
+          )}
         >
           <p>
             <span className={cn("inline-block rounded px-2 py-0.5 text-sm", DESTAQUE[item.prioridade])}>
@@ -33,7 +41,16 @@ export function Lista({ itens }: { itens: Solicitacao[] }) {
             </span>
           </p>
           <div className="min-w-0">
-            <p className="font-extrabold break-words">{item.assunto}</p>
+            <p className="font-extrabold break-words">
+              <Link
+                id={idDoItem(item.id)}
+                to={enderecoDe(item.id)}
+                aria-current={aberta === item.id ? "true" : undefined}
+                className="rounded underline-offset-4 hover:text-primary hover:underline focus-visible:outline-3 focus-visible:outline-primary"
+              >
+                {item.assunto}
+              </Link>
+            </p>
             <p className="text-sm break-words text-muted-foreground">
               {item.nome} · <span className="tabular-nums">{item.protocolo}</span>
             </p>
@@ -55,7 +72,7 @@ export function Lista({ itens }: { itens: Solicitacao[] }) {
           <p className="text-sm">
             <span className="block font-bold">{STATUS[item.status]}</span>
             <time dateTime={item.criado_em} className="text-muted-foreground tabular-nums">
-              {DATA.format(new Date(item.criado_em))}
+              {formatarData(item.criado_em)}
             </time>
           </p>
         </li>

@@ -20,6 +20,34 @@ export type Solicitacao = {
   criado_em: string
 }
 
+export type Detalhada = Solicitacao & {
+  email: string
+  telefone: string
+  mensagem: string
+  dados: {
+    resposta?: string
+    classificacao?: {
+      departamento: string
+      prioridade: Prioridade
+      origem: string
+      modelo?: string
+      tempo_ms?: number | null
+      erro?: string | null
+    }
+    historico?: {
+      usuario: string
+      quando: string
+      alteracoes: Record<string, { de: string; para: string }>
+    }[]
+  }
+}
+
+export type Alteracao = Partial<{ status: string; prioridade: string; departamento: string }>
+
+/** Número com o código do Brasil; o cliente não atende fora do país. */
+export const telefoneInternacional = (digitos: string) =>
+  digitos.length >= 12 && digitos.startsWith("55") ? digitos : `55${digitos}`
+
 export type Pagina = { count: number; results: Solicitacao[] }
 
 export type Resumo = {
@@ -52,19 +80,23 @@ export function lerEndereco(parametros: URLSearchParams, departamentos: Departam
     const valor = parametros.get(nome) ?? ""
     return validos.includes(valor) ? valor : ""
   }
-  const pagina = parametros.get("pagina") ?? ""
+  const inteiro = (nome: string) => {
+    const valor = parametros.get(nome) ?? ""
+    return /^[1-9]\d*$/.test(valor) ? Number(valor) : null
+  }
   return {
     filtros: {
       departamento: aceito("departamento", departamentos.map((d) => d.slug)),
       prioridade: aceito("prioridade", Object.keys(PRIORIDADES)),
       status: aceito("status", Object.keys(STATUS)),
     },
-    pagina: /^[1-9]\d*$/.test(pagina) ? Number(pagina) : 1,
+    pagina: inteiro("pagina") ?? 1,
+    aberta: inteiro("solicitacao"),
   }
 }
 
 /** Monta "?a=1&b=2" sem os valores vazios, ou texto vazio. */
-export function consulta(valores: Record<string, string | number | undefined>) {
+export function consulta(valores: Record<string, string | number | null | undefined>) {
   const parametros = new URLSearchParams()
   for (const [nome, valor] of Object.entries(valores)) {
     if (valor) parametros.set(nome, String(valor))

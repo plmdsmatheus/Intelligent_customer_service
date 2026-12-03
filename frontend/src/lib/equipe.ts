@@ -57,10 +57,13 @@ export async function entrar(credenciais: { usuario: string; senha: string }): P
 
 export class ErroDaApi extends Error {
   readonly status: number
+  /** Motivos por campo, como o backend devolve nas recusas. */
+  readonly corpo: Record<string, string[]> | null
 
-  constructor(status: number) {
+  constructor(status: number, corpo: Record<string, string[]> | null = null) {
     super("Falha ao consultar a API.")
     this.status = status
+    this.corpo = corpo
   }
 }
 
@@ -92,13 +95,23 @@ function renovarUmaVez(sessao: Sessao) {
   return renovacao.acesso
 }
 
-export async function buscarDaEquipe<T>(url: string): Promise<T> {
+export async function buscarDaEquipe<T>(url: string, alteracao?: object): Promise<T> {
   const sessao = lerSessao()
   if (!sessao) throw new SessaoExpirada()
-  const pedir = (access: string) => fetch(url, { headers: { Authorization: `Bearer ${access}` } })
+  const pedir = (access: string) => {
+    const autorizacao = { Authorization: `Bearer ${access}` }
+    if (!alteracao) return fetch(url, { headers: autorizacao })
+    return fetch(url, {
+      method: "PATCH",
+      headers: { ...autorizacao, "Content-Type": "application/json" },
+      body: JSON.stringify(alteracao),
+    })
+  }
 
   let resposta = await pedir(sessao.access)
   if (resposta.status === 401) resposta = await pedir(await renovarUmaVez(sessao))
-  if (!resposta.ok) throw new ErroDaApi(resposta.status)
+  if (!resposta.ok) {
+    throw new ErroDaApi(resposta.status, await resposta.json().catch(() => null))
+  }
   return (await resposta.json()) as T
 }

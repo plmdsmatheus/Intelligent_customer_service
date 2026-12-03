@@ -73,6 +73,19 @@ class SolicitacaoDetalhadaSerializer(SolicitacaoResumidaSerializer):
     class Meta(SolicitacaoResumidaSerializer.Meta):
         fields = [*SolicitacaoResumidaSerializer.Meta.fields, "email", "telefone", "mensagem", "dados"]
 
+    # Esconder só na tela não protege: quem não é admin nem recebe estes campos
+    TECNICOS = frozenset({"modelo", "tempo_ms", "resposta_ia", "erro"})
+
+    def to_representation(self, instance):
+        saida = super().to_representation(instance)
+        pedido = self.context.get("request")
+        classificacao = saida["dados"].get("classificacao")
+        if classificacao and not (pedido and pedido.user.is_superuser):
+            sugestao = {k: v for k, v in classificacao.items() if k not in self.TECNICOS}
+            # Cópia: o dicionário original é o do objeto, que pode ser salvo depois
+            saida["dados"] = {**saida["dados"], "classificacao": sugestao}
+        return saida
+
 
 class FiltrosSerializer(serializers.Serializer):
     departamento = serializers.SlugRelatedField(

@@ -9,7 +9,13 @@ export function Dashboard() {
     <AreaDaEquipe
       titulo="Solicitações"
       eu={eu}
-      erros={[solicitacoes.lista.error, solicitacoes.resumo.error]}
+      erros={[
+        solicitacoes.lista.error,
+        solicitacoes.resumo.error,
+        solicitacoes.painel.detalhe.error,
+        solicitacoes.painel.departamentos.error,
+        solicitacoes.painel.envio.error,
+      ]}
     >
       {(usuario) => <Solicitacoes usuario={usuario} {...solicitacoes} />}
     </AreaDaEquipe>
