@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-atendimento}
+      POSTGRES_USER: ${POSTGRES_USER:-atendimento}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-atendimento}
+    ports:
+      - "127.0.0.1:5436:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    # Mesmo usuário do host, para arquivos gerados (ex.: migrations) não ficarem como root
+    user: "${UID:-1000}:${GID:-1000}"
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-chave-apenas-para-desenvolvimento-local-nao-usar-em-producao}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+      POSTGRES_DB: ${POSTGRES_DB:-atendimento}
+      POSTGRES_USER: ${POSTGRES_USER:-atendimento}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-atendimento}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
