@@ -58,14 +58,16 @@ export async function entrar(credenciais: { usuario: string; senha: string }): P
 /** Só a recusa do servidor encerra a sessão; falha de rede ou 500 mantém o login. */
 async function renovar(sessao: Sessao): Promise<string> {
   const resposta = await enviarJson("/api/auth/refresh/", { refresh: sessao.refresh })
+  const corpo = resposta.ok ? ((await resposta.json()) as { access: string }) : null
+  // Enquanto o servidor respondia, alguém pode ter saído ou outra pessoa ter entrado
+  if (lerSessao()?.refresh !== sessao.refresh) throw new Error("A sessão mudou.")
   if (resposta.status === 401) {
     apagarSessao()
     throw new SessaoExpirada()
   }
-  if (!resposta.ok) throw new Error("Falha ao renovar o acesso.")
-  const { access } = (await resposta.json()) as { access: string }
-  guardarSessao({ ...sessao, access })
-  return access
+  if (!corpo) throw new Error("Falha ao renovar o acesso.")
+  guardarSessao({ ...sessao, access: corpo.access })
+  return corpo.access
 }
 
 export async function buscarDaEquipe<T>(url: string): Promise<T> {
