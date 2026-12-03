@@ -1,5 +1,5 @@
 import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { MemoryRouter, useLocation } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -59,6 +59,10 @@ beforeEach(() => {
     if (caminho.endsWith("/api/auth/token/")) return api.token(init)
     if (caminho.endsWith("/api/auth/refresh/")) return api.refresh(init)
     if (caminho.endsWith("/api/auth/me/")) return api.me(init)
+    if (caminho.includes("/api/solicitacoes/resumo/")) {
+      return json({ total: 0, contingencia: 0, por_status: {}, por_prioridade: {} })
+    }
+    if (caminho.includes("/api/solicitacoes/")) return json({ count: 0, results: [] })
     return json({}, 404)
   })
   vi.stubGlobal("fetch", servidor)
@@ -271,8 +275,9 @@ describe("cabeçalho do dashboard", () => {
     await entrarComo({})
 
     expect(await screen.findByText("Ana Souza")).toBeInTheDocument()
-    expect(screen.getByText("Financeiro")).toBeInTheDocument()
-    expect(screen.getByText("Comercial")).toBeInTheDocument()
+    const meus = within(screen.getByRole("list", { name: "Seus departamentos" }))
+    expect(meus.getByText("Financeiro")).toBeInTheDocument()
+    expect(meus.getByText("Comercial")).toBeInTheDocument()
   })
 
   it("sem nome cadastrado, mostra o usuário", async () => {

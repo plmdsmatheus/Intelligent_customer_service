@@ -1,0 +1,393 @@
+import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { MemoryRouter, useLocation } from "react-router"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { App } from "@/App"
+import { guardarSessao, lerSessao } from "@/lib/sessao"
+
+const FINANCEIRO = { id: 1, nome: "Financeiro", slug: "financeiro" }
+const COMERCIAL = { id: 2, nome: "Comercial", slug: "comercial" }
+const EU = { usuario: "ana", nome: "Ana Souza", admin: false, departamentos: [FINANCEIRO, COMERCIAL] }
+
+const item = (numero: number, extra: Record<string, unknown> = {}) => ({
+  id: numero,
+  protocolo: `ATD-20261203-00000${numero}`,
+  nome: `Cliente ${numero}`,
+  departamento: FINANCEIRO,
+  assunto: `Assunto ${numero}`,
+  prioridade: "media",
+  status: "aberta",
+  origem: "ia",
+  criado_em: "2026-12-03T12:00:00Z",
+  atualizado_em: "2026-12-03T12:00:00Z",
+  ...extra,
+})
+
+const URGENTE = item(1, {
+  nome: "Loja Souza",
+  assunto: "Cobrança duplicada",
+  prioridade: "urgente",
+  status: "em_andamento",
+})
+const TRIAGEM = item(2, {
+  departamento: COMERCIAL,
+  assunto: "Triagem manual",
+  origem: "contingencia",
+})
+
+const RESUMO = {
+  total: 31,
+  contingencia: 4,
+  por_status: { aberta: 17, em_andamento: 9, resolvida: 5 },
+  por_prioridade: { baixa: 3, media: 15, alta: 11, urgente: 2 },
+}
+
+function json(corpo: unknown, status = 200) {
+  return new Response(JSON.stringify(corpo), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  })
+}
+
+let lista: (consulta: URLSearchParams) => Promise<Response>
+let acessoValido: string
+const servidor = vi.fn<typeof fetch>()
+
+const pagina = (results: unknown[], count = results.length) => json({ count, results })
+
+/** Consultas já feitas a um caminho, só com os parâmetros. */
+const consultas = (caminho: string) =>
+  servidor.mock.calls
+    .map(([url]) => new URL(String(url), "http://teste"))
+    .filter((url) => url.pathname === caminho)
+    .map((url) => url.search)
+const consultasDaLista = () => consultas("/api/solicitacoes/")
+const consultasDoResumo = () => consultas("/api/solicitacoes/resumo/")
+
+beforeEach(() => {
+  guardarSessao({ access: "acesso-1", refresh: "renovacao-1" })
+  acessoValido = "acesso-1"
+  lista = async () => pagina([URGENTE, TRIAGEM])
+  servidor.mockReset()
+  servidor.mockImplementation(async (entrada, init = {}) => {
+    const url = new URL(String(entrada), "http://teste")
+    if (url.pathname === "/api/auth/refresh/") {
+      acessoValido = "acesso-2"
+      return json({ access: "acesso-2" })
+    }
+    if (new Headers(init.headers).get("Authorization") !== `Bearer ${acessoValido}`) {
+      return json({ detail: "Token inválido." }, 401)
+    }
+    if (url.pathname === "/api/auth/me/") return json(EU)
+    if (url.pathname === "/api/solicitacoes/resumo/") return json(RESUMO)
+    if (url.pathname === "/api/solicitacoes/") return lista(url.searchParams)
+    return json({}, 404)
+  })
+  vi.stubGlobal("fetch", servidor)
+})
+
+afterEach(() => {
+  focusManager.setFocused(undefined)
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  sessionStorage.clear()
+})
+
+function Endereco() {
+  const { pathname, search } = useLocation()
+  return <output data-testid="endereco">{pathname + search}</output>
+}
+
+function abrir(rota = "/dashboard") {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[rota]}>
+        <App />
+        <Endereco />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  return userEvent.setup()
+}
+
+const endereco = () => screen.getByTestId("endereco").textContent
+const solicitacoes = () => screen.findByRole("list", { name: "Solicitações" })
+const linhas = async () => within(await solicitacoes()).getAllByRole("listitem")
+const filtro = (nome: string) => screen.findByRole("combobox", { name: nome })
+const botao = (nome: string | RegExp) => screen.getByRole("button", { name: nome })
+
+describe("lista de solicitações", () => {
+  it("mostra cada uma com os dados por escrito, na ordem do servidor", async () => {
+    abrir()
+
+    const [primeira, segunda] = await linhas()
+
+    for (const texto of [
+      "ATD-20261203-000001",
+      "Loja Souza",
+      "Cobrança duplicada",
+      "Financeiro",
+      "Urgente",
+      "Em andamento",
+    ]) {
+      expect(primeira).toHaveTextContent(texto)
+    }
+    expect(primeira.querySelector("time")).toHaveAttribute("datetime", "2026-12-03T12:00:00Z")
+    expect(primeira.querySelector("time")).toHaveTextContent("03/12")
+    expect(primeira).toHaveAttribute("data-departamento", "financeiro")
+    expect(segunda).toHaveTextContent("Comercial")
+    expect(segunda).toHaveTextContent("Média")
+    expect(segunda).toHaveTextContent("Aberta")
+  })
+
+  it("destaca o que a IA não classificou", async () => {
+    abrir()
+
+    const [primeira, segunda] = await linhas()
+
+    expect(segunda).toHaveTextContent("Revisar classificação")
+    expect(primeira).not.toHaveTextContent("Revisar classificação")
+  })
+
+  it("mostra os contadores", async () => {
+    abrir()
+
+    const contadores = await screen.findByRole("region", { name: "Contadores" })
+
+    for (const [rotulo, valor] of [
+      ["Total", "31"],
+      ["Abertas", "17"],
+      ["Em andamento", "9"],
+      ["Resolvidas", "5"],
+      ["Urgente", "2"],
+      ["Alta", "11"],
+      ["Média", "15"],
+      ["Baixa", "3"],
+      ["Triagem manual", "4"],
+    ]) {
+      const termo = await within(contadores).findByText(rotulo, { selector: "dt" })
+      expect(termo.parentElement!.querySelector("dd")).toHaveTextContent(valor)
+    }
+  })
+
+  it("avisa enquanto carrega", async () => {
+    lista = () => new Promise<Response>(() => {})
+    abrir()
+
+    expect(await screen.findByText("Carregando solicitações.")).toBeInTheDocument()
+  })
+
+  it.each([
+    ["/dashboard", "Nenhuma solicitação por aqui ainda."],
+    ["/dashboard?status=resolvida", "Nenhuma solicitação com esses filtros."],
+  ])("lista vazia em %s", async (rota, texto) => {
+    lista = async () => pagina([])
+    abrir(rota)
+
+    expect(await screen.findByText(texto)).toBeInTheDocument()
+  })
+
+  it("se falhar, avisa e deixa tentar de novo", async () => {
+    lista = async () => json({}, 500)
+    const usuario = abrir()
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar as solicitações.",
+    )
+
+    lista = async () => pagina([URGENTE])
+    await usuario.click(botao("Tentar novamente"))
+
+    expect(await linhas()).toHaveLength(1)
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+
+  it("com o acesso vencido, renova uma vez só para todos os pedidos", async () => {
+    acessoValido = "vencido"
+    abrir()
+
+    await linhas()
+
+    expect(consultas("/api/auth/refresh/")).toHaveLength(1)
+  })
+
+  it("se a sessão acabar durante o uso, volta ao login com a explicação", async () => {
+    const usuario = abrir()
+    await linhas()
+    servidor.mockImplementation(async () => json({}, 401))
+
+    await usuario.click(botao("Atualizar"))
+
+    expect(await screen.findByText("Sua sessão expirou. Entre novamente.")).toBeInTheDocument()
+    expect(lerSessao()).toBeNull()
+  })
+})
+
+describe("filtros", () => {
+  it("oferecem os departamentos do atendente, as prioridades e os status", async () => {
+    abrir()
+
+    const opcoes = async (nome: string) =>
+      within(await filtro(nome))
+        .getAllByRole("option")
+        .map((opcao) => opcao.textContent)
+
+    expect(await opcoes("Departamento")).toEqual(["Todos", "Financeiro", "Comercial"])
+    expect(await opcoes("Prioridade")).toEqual(["Todas", "Urgente", "Alta", "Média", "Baixa"])
+    expect(await opcoes("Status")).toEqual(["Todos", "Aberta", "Em andamento", "Resolvida"])
+  })
+
+  it("vão para o endereço, para a lista e para os contadores", async () => {
+    const usuario = abrir()
+    await linhas()
+
+    await usuario.selectOptions(await filtro("Departamento"), "Comercial")
+    await usuario.selectOptions(await filtro("Prioridade"), "Alta")
+    await usuario.selectOptions(await filtro("Status"), "Em andamento")
+
+    const esperado = "?departamento=comercial&prioridade=alta&status=em_andamento"
+    expect(endereco()).toBe(`/dashboard${esperado}`)
+    await vi.waitFor(() => expect(consultasDaLista().at(-1)).toBe(esperado))
+    expect(consultasDoResumo().at(-1)).toBe(esperado)
+  })
+
+  it("vêm preenchidos pelo endereço", async () => {
+    abrir("/dashboard?prioridade=urgente&status=aberta")
+
+    expect(await filtro("Prioridade")).toHaveValue("urgente")
+    expect(await filtro("Status")).toHaveValue("aberta")
+    await linhas()
+    expect(consultasDaLista()).toEqual(["?prioridade=urgente&status=aberta"])
+  })
+
+  it("ignoram valores inválidos no endereço", async () => {
+    abrir("/dashboard?prioridade=xyz&status=aberta&pagina=abc")
+
+    await linhas()
+
+    expect(await filtro("Prioridade")).toHaveValue("")
+    expect(consultasDaLista()).toEqual(["?status=aberta"])
+  })
+
+  it("podem ser limpos de uma vez", async () => {
+    const usuario = abrir("/dashboard?prioridade=alta&status=aberta")
+    await linhas()
+
+    await usuario.click(botao("Limpar filtros"))
+
+    expect(endereco()).toBe("/dashboard")
+    expect(await filtro("Prioridade")).toHaveValue("")
+    expect(screen.queryByRole("button", { name: "Limpar filtros" })).not.toBeInTheDocument()
+  })
+})
+
+describe("páginas", () => {
+  beforeEach(() => {
+    lista = async (consulta) => pagina([item(Number(consulta.get("page") ?? 1))], 45)
+  })
+
+  it("avança e volta, guardando a página no endereço", async () => {
+    const usuario = abrir()
+    expect(await screen.findByText("Página 1 de 3")).toBeInTheDocument()
+    expect(botao("Anterior")).toHaveAttribute("aria-disabled", "true")
+
+    await usuario.click(botao("Próxima"))
+
+    expect(await screen.findByText("ATD-20261203-000002")).toBeInTheDocument()
+    expect(endereco()).toBe("/dashboard?pagina=2")
+    expect(consultasDaLista().at(-1)).toBe("?page=2")
+    await usuario.click(botao("Anterior"))
+    expect(await screen.findByText("ATD-20261203-000001")).toBeInTheDocument()
+    expect(endereco()).toBe("/dashboard")
+  })
+
+  it("na última, não avança", async () => {
+    abrir("/dashboard?pagina=3")
+
+    expect(await screen.findByText("Página 3 de 3")).toBeInTheDocument()
+    expect(botao("Próxima")).toHaveAttribute("aria-disabled", "true")
+  })
+
+  it("trocar um filtro volta para a primeira", async () => {
+    const usuario = abrir("/dashboard?pagina=2")
+    await linhas()
+
+    await usuario.selectOptions(await filtro("Status"), "Aberta")
+
+    expect(endereco()).toBe("/dashboard?status=aberta")
+  })
+
+  it("página que deixou de existir volta para a primeira", async () => {
+    lista = async (consulta) =>
+      consulta.has("page") ? json({ detail: "Página inválida." }, 404) : pagina([URGENTE])
+    abrir("/dashboard?pagina=9&status=aberta")
+
+    expect(await linhas()).toHaveLength(1)
+    expect(endereco()).toBe("/dashboard?status=aberta")
+  })
+
+  it("com uma página só, não mostra a navegação", async () => {
+    lista = async () => pagina([URGENTE])
+    abrir()
+
+    await linhas()
+
+    expect(screen.queryByRole("button", { name: "Próxima" })).not.toBeInTheDocument()
+  })
+})
+
+describe("atualização", () => {
+  async function abrirComRelogio() {
+    vi.useFakeTimers()
+    abrir()
+    await passar(1)
+  }
+
+  const passar = (segundos: number) => act(() => vi.advanceTimersByTimeAsync(segundos * 1000))
+
+  it("a cada 30 segundos traz a lista e os contadores", async () => {
+    await abrirComRelogio()
+    expect(consultasDaLista()).toHaveLength(1)
+    lista = async () => pagina([item(7), URGENTE])
+
+    await passar(30)
+
+    expect(screen.getByText("ATD-20261203-000007")).toBeInTheDocument()
+    expect(consultasDoResumo()).toHaveLength(2)
+  })
+
+  it("pausa com a aba em segundo plano", async () => {
+    await abrirComRelogio()
+    act(() => focusManager.setFocused(false))
+
+    await passar(90)
+
+    expect(consultasDaLista()).toHaveLength(1)
+  })
+
+  it("o botão Atualizar busca na hora e avisa enquanto busca", async () => {
+    await abrirComRelogio()
+    lista = () => new Promise<Response>(() => {})
+
+    await act(async () => {
+      fireEvent.click(botao("Atualizar"))
+      await vi.advanceTimersByTimeAsync(10)
+    })
+
+    expect(botao("Atualizando…")).toHaveAttribute("aria-disabled", "true")
+    expect(consultasDaLista()).toHaveLength(2)
+    expect(consultasDoResumo()).toHaveLength(2)
+  })
+
+  it("se a atualização falhar, mantém os últimos dados e avisa", async () => {
+    await abrirComRelogio()
+    lista = async () => json({}, 500)
+
+    await passar(31)
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Não foi possível atualizar. Mostrando os últimos dados.",
+    )
+    expect(screen.getByText("ATD-20261203-000001")).toBeInTheDocument()
+  })
+})

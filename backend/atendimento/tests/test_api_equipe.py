@@ -338,3 +338,33 @@ def test_lista_de_departamentos_ativos_para_transferencia(ana):
         "atendimento-geral",
     }
     assert set(dados[0]) == {"id", "nome", "slug"}
+
+
+class TestOrdem:
+    def test_urgentes_primeiro_e_depois_as_mais_recentes(self, admin):
+        urgente_antiga = solicitacao(prioridade="urgente")
+        baixa = solicitacao(prioridade="baixa")
+        media = solicitacao(prioridade="media")
+        alta = solicitacao(prioridade="alta", status="em_andamento")
+        urgente_nova = solicitacao(prioridade="urgente")
+
+        esperado = [urgente_nova, urgente_antiga, alta, media, baixa]
+
+        assert protocolos(api_de(admin).get(LISTA)) == [item.protocolo for item in esperado]
+
+    def test_resolvidas_vao_para_o_fim_tambem_por_prioridade(self, admin):
+        urgente_resolvida = solicitacao(prioridade="urgente", status="resolvida")
+        baixa_aberta = solicitacao(prioridade="baixa")
+        baixa_resolvida = solicitacao(prioridade="baixa", status="resolvida")
+        media_em_andamento = solicitacao(prioridade="media", status="em_andamento")
+
+        esperado = [media_em_andamento, baixa_aberta, urgente_resolvida, baixa_resolvida]
+
+        assert protocolos(api_de(admin).get(LISTA)) == [item.protocolo for item in esperado]
+
+    def test_a_ordem_vale_entre_as_paginas(self, admin):
+        urgente = solicitacao(prioridade="urgente")
+        for _ in range(20):
+            solicitacao(prioridade="baixa")
+
+        assert protocolos(api_de(admin).get(LISTA))[0] == urgente.protocolo

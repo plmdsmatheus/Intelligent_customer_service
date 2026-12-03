@@ -18,6 +18,13 @@ test("a equipe entra, recarrega sem perder a sessão e sai", async ({ page }) =>
       },
     }),
   )
+  await page.route(/\/api\/solicitacoes\//, (rota) =>
+    rota.fulfill({
+      json: rota.request().url().includes("resumo")
+        ? { total: 0, contingencia: 0, por_status: {}, por_prioridade: {} }
+        : { count: 0, results: [] },
+    }),
+  )
   await page.goto("/dashboard")
 
   await page.getByLabel("Usuário").fill("maria", { timeout: 2000 })
