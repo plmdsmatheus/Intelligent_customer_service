@@ -1,6 +1,3 @@
-import json
-from types import SimpleNamespace
-
 import groq
 import httpx
 import pytest
@@ -8,6 +5,7 @@ from django.core.management import call_command
 
 from atendimento.models import Departamento, Solicitacao
 from atendimento.services.classificador import classificar, criar_cliente
+from atendimento.tests.dubles import ClienteFalso, resposta
 
 pytestmark = pytest.mark.django_db
 
@@ -17,30 +15,6 @@ MENSAGEM = "Fui cobrado duas vezes na assinatura este mês."
 @pytest.fixture(autouse=True)
 def departamentos():
     call_command("seed", verbosity=0)
-
-
-class ClienteFalso:
-    """Imita a parte do SDK da Groq que o serviço usa: chat.completions.create()."""
-
-    def __init__(self, conteudo=None, erro=None, sem_escolhas=False):
-        self.conteudo = conteudo
-        self.erro = erro
-        self.sem_escolhas = sem_escolhas
-        self.chamadas = []
-        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
-
-    def _create(self, **kwargs):
-        self.chamadas.append(kwargs)
-        if self.erro:
-            raise self.erro
-        escolha = SimpleNamespace(message=SimpleNamespace(content=self.conteudo))
-        return SimpleNamespace(choices=[] if self.sem_escolhas else [escolha])
-
-
-def resposta(**extra):
-    dados = {"departamento": "financeiro", "assunto": "Cobrança duplicada", "prioridade": "alta"}
-    dados.update(extra)
-    return json.dumps(dados)
 
 
 class TestClassificacaoComSucesso:
