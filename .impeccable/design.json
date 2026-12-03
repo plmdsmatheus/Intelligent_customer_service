@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T22:49:20+00:00",
+  "title": "Design System: Atendimento Inteligente",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Azul de Ação",
+        "canonical": "#1c64c8",
+        "tonalRamp": [
+          "oklch(15.0% 0.077 258.2)",
+          "oklch(26.0% 0.119 258.2)",
+          "oklch(37.0% 0.154 258.2)",
+          "oklch(48.0% 0.171 258.2)",
+          "oklch(59.0% 0.171 258.2)",
+          "oklch(71.0% 0.137 258.2)",
+          "oklch(83.0% 0.085 258.2)",
+          "oklch(95.0% 0.026 258.2)"
+        ]
+      },
+      "primary-forte": {
+        "role": "primary",
+        "displayName": "Azul Profundo",
+        "canonical": "#154e9e",
+        "tonalRamp": [
+          "oklch(15.0% 0.064 258.2)",
+          "oklch(26.0% 0.100 258.2)",
+          "oklch(37.0% 0.128 258.2)",
+          "oklch(48.0% 0.143 258.2)",
+          "oklch(59.0% 0.143 258.2)",
+          "oklch(71.0% 0.114 258.2)",
+          "oklch(83.0% 0.071 258.2)",
+          "oklch(95.0% 0.021 258.2)"
+        ]
+      },
+      "primary-claro": {
+        "role": "primary",
+        "displayName": "Azul Névoa",
+        "canonical": "#d6e6fb",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 255.2)",
+          "oklch(26.0% 0.023 255.2)",
+          "oklch(37.0% 0.030 255.2)",
+          "oklch(48.0% 0.033 255.2)",
+          "oklch(59.0% 0.033 255.2)",
+          "oklch(71.0% 0.027 255.2)",
+          "oklch(83.0% 0.017 255.2)",
+          "oklch(95.0% 0.005 255.2)"
+        ]
+      },
+      "primary-foreground": {
+        "role": "neutral",
+        "displayName": "Branco sobre cor",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.0% 0.000 0.0)",
+          "oklch(37.0% 0.000 0.0)",
+          "oklch(48.0% 0.000 0.0)",
+          "oklch(59.0% 0.000 0.0)",
+          "oklch(71.0% 0.000 0.0)",
+          "oklch(83.0% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "background": {
+        "role": "neutral",
+        "displayName": "Branco",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.0% 0.000 0.0)",
+          "oklch(37.0% 0.000 0.0)",
+          "oklch(48.0% 0.000 0.0)",
+          "oklch(59.0% 0.000 0.0)",
+          "oklch(71.0% 0.000 0.0)",
+          "oklch(83.0% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "foreground": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#101828",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 263.4)",
+          "oklch(26.0% 0.024 263.4)",
+          "oklch(37.0% 0.031 263.4)",
+          "oklch(48.0% 0.034 263.4)",
+          "oklch(59.0% 0.034 263.4)",
+          "oklch(71.0% 0.027 263.4)",
+          "oklch(83.0% 0.017 263.4)",
+          "oklch(95.0% 0.005 263.4)"
+        ]
+      },
+      "muted-foreground": {
+        "role": "neutral",
+        "displayName": "Cinza Texto",
+        "canonical": "#475467",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 257.8)",
+          "oklch(26.0% 0.025 257.8)",
+          "oklch(37.0% 0.032 257.8)",
+          "oklch(48.0% 0.035 257.8)",
+          "oklch(59.0% 0.035 257.8)",
+          "oklch(71.0% 0.028 257.8)",
+          "oklch(83.0% 0.018 257.8)",
+          "oklch(95.0% 0.005 257.8)"
+        ]
+      },
+      "borda-campo": {
+        "role": "neutral",
+        "displayName": "Cinza Contorno",
+        "canonical": "#667085",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 265.1)",
+          "oklch(26.0% 0.025 265.1)",
+          "oklch(37.0% 0.032 265.1)",
+          "oklch(48.0% 0.035 265.1)",
+          "oklch(59.0% 0.035 265.1)",
+          "oklch(71.0% 0.028 265.1)",
+          "oklch(83.0% 0.018 265.1)",
+          "oklch(95.0% 0.005 265.1)"
+        ]
+      },
+      "trilho": {
+        "role": "neutral",
+        "displayName": "Cinza Trilho",
+        "canonical": "#d0d5dd",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 259.8)",
+          "oklch(26.0% 0.009 259.8)",
+          "oklch(37.0% 0.011 259.8)",
+          "oklch(48.0% 0.012 259.8)",
+          "oklch(59.0% 0.012 259.8)",
+          "oklch(71.0% 0.010 259.8)",
+          "oklch(83.0% 0.006 259.8)",
+          "oklch(95.0% 0.002 259.8)"
+        ]
+      },
+      "destructive": {
+        "role": "error",
+        "displayName": "Vermelho Erro",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "oklch(15.0% 0.082 29.5)",
+          "oklch(26.0% 0.127 29.5)",
+          "oklch(37.0% 0.164 29.5)",
+          "oklch(48.0% 0.182 29.5)",
+          "oklch(59.0% 0.182 29.5)",
+          "oklch(71.0% 0.146 29.5)",
+          "oklch(83.0% 0.091 29.5)",
+          "oklch(95.0% 0.027 29.5)"
+        ]
+      },
+      "linha-comercial": {
+        "role": "secondary",
+        "displayName": "Laranja Comercial",
+        "canonical": "#e8590c",
+        "tonalRamp": [
+          "oklch(15.0% 0.086 41.7)",
+          "oklch(26.0% 0.134 41.7)",
+          "oklch(37.0% 0.172 41.7)",
+          "oklch(48.0% 0.192 41.7)",
+          "oklch(59.0% 0.192 41.7)",
+          "oklch(71.0% 0.153 41.7)",
+          "oklch(83.0% 0.096 41.7)",
+          "oklch(95.0% 0.029 41.7)"
+        ]
+      },
+      "linha-suporte-tecnico": {
+        "role": "secondary",
+        "displayName": "Azul Suporte Técnico",
+        "canonical": "#1c64c8",
+        "tonalRamp": [
+          "oklch(15.0% 0.077 258.2)",
+          "oklch(26.0% 0.119 258.2)",
+          "oklch(37.0% 0.154 258.2)",
+          "oklch(48.0% 0.171 258.2)",
+          "oklch(59.0% 0.171 258.2)",
+          "oklch(71.0% 0.137 258.2)",
+          "oklch(83.0% 0.085 258.2)",
+          "oklch(95.0% 0.026 258.2)"
+        ]
+      },
+      "linha-financeiro": {
+        "role": "secondary",
+        "displayName": "Verde Financeiro",
+        "canonical": "#0f8a5f",
+        "tonalRamp": [
+          "oklch(15.0% 0.054 162.1)",
+          "oklch(26.0% 0.084 162.1)",
+          "oklch(37.0% 0.107 162.1)",
+          "oklch(48.0% 0.119 162.1)",
+          "oklch(59.0% 0.119 162.1)",
+          "oklch(71.0% 0.096 162.1)",
+          "oklch(83.0% 0.060 162.1)",
+          "oklch(95.0% 0.018 162.1)"
+        ]
+      },
+      "linha-ouvidoria": {
+        "role": "secondary",
+        "displayName": "Roxo Ouvidoria",
+        "canonical": "#7a3fb8",
+        "tonalRamp": [
+          "oklch(15.0% 0.083 302.7)",
+          "oklch(26.0% 0.128 302.7)",
+          "oklch(37.0% 0.165 302.7)",
+          "oklch(48.0% 0.183 302.7)",
+          "oklch(59.0% 0.183 302.7)",
+          "oklch(71.0% 0.147 302.7)",
+          "oklch(83.0% 0.092 302.7)",
+          "oklch(95.0% 0.028 302.7)"
+        ]
+      },
+      "linha-atendimento-geral": {
+        "role": "secondary",
+        "displayName": "Cinza Atendimento Geral",
+        "canonical": "#667085",
+        "tonalRamp": [
+          "oklch(15.0% 0.016 265.1)",
+          "oklch(26.0% 0.025 265.1)",
+          "oklch(37.0% 0.032 265.1)",
+          "oklch(48.0% 0.035 265.1)",
+          "oklch(59.0% 0.035 265.1)",
+          "oklch(71.0% 0.028 265.1)",
+          "oklch(83.0% 0.018 265.1)",
+          "oklch(95.0% 0.005 265.1)"
+        ]
+      },
+      "linha-neutra": {
+        "role": "secondary",
+        "displayName": "Tinta Neutra",
+        "canonical": "#101828",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 263.4)",
+          "oklch(26.0% 0.024 263.4)",
+          "oklch(37.0% 0.031 263.4)",
+          "oklch(48.0% 0.034 263.4)",
+          "oklch(59.0% 0.034 263.4)",
+          "oklch(71.0% 0.027 263.4)",
+          "oklch(83.0% 0.017 263.4)",
+          "oklch(95.0% 0.005 263.4)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Nome do departamento na placa de chegada."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título do cabeçalho."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nome de cada estação."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Instruções, valores e avisos de andamento."
+      },
+      "input": {
+        "displayName": "Input",
+        "purpose": "Texto digitado nos campos."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Rótulo do botão principal."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Rótulo de campo, link de ação e erro."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Nome do produto e contador de caracteres."
+      }
+    },
+    "shadows": [
+      {
+        "name": "halo-estacao-atual",
+        "value": "0 0 0 6px #d6e6fb",
+        "purpose": "Marca a estação atual. Não é elevação."
+      }
+    ],
+    "motion": [
+      {
+        "name": "chegada",
+        "value": "600ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Trecho final preenche de cima para baixo (scaleY); desligado com movimento reduzido."
+      },
+      {
+        "name": "cor-controle",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Transição de cor do botão principal."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Botão principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação única da etapa atual.",
+      "html": "<button class=\"ds-btn\">Continuar</button>",
+      "css": ".ds-btn{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;width:100%;min-height:52px;padding:12px 20px;border:0;border-radius:6px;background:#1c64c8;color:#fff;font-size:1.125rem;font-weight:800;cursor:pointer;transition:background-color 150ms cubic-bezier(0.4,0,0.2,1)}.ds-btn:hover{background:#154e9e}.ds-btn:focus-visible{outline:3px solid #1c64c8;outline-offset:3px}.ds-btn[aria-disabled=true]{background:#475467;cursor:wait}"
+    },
+    {
+      "name": "Botão ocupado",
+      "kind": "button",
+      "refersTo": "button-primary-busy",
+      "description": "Envio em andamento ou espera imposta; mantém o foco.",
+      "html": "<button class=\"ds-btn\" aria-disabled=\"true\">Enviando…</button>",
+      "css": ".ds-btn{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;width:100%;min-height:52px;padding:12px 20px;border:0;border-radius:6px;background:#1c64c8;color:#fff;font-size:1.125rem;font-weight:800;cursor:pointer;transition:background-color 150ms cubic-bezier(0.4,0,0.2,1)}.ds-btn:hover{background:#154e9e}.ds-btn:focus-visible{outline:3px solid #1c64c8;outline-offset:3px}.ds-btn[aria-disabled=true]{background:#475467;cursor:wait}"
+    },
+    {
+      "name": "Link de ação",
+      "kind": "button",
+      "refersTo": "link-action",
+      "description": "Ação secundária, como Editar.",
+      "html": "<button class=\"ds-link\">Editar</button>",
+      "css": ".ds-link{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;padding:10px 4px;border:0;border-radius:4px;background:none;color:#1c64c8;font-size:1rem;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.ds-link:hover{color:#154e9e}.ds-link:focus-visible{outline:3px solid #1c64c8}"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Campo com rótulo visível e erro em texto.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-email\">E-mail</label><input id=\"ds-email\" type=\"email\"></div>",
+      "css": ".ds-field{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;color:#101828}.ds-field label{display:block;margin-bottom:6px;font-weight:700}.ds-field input{box-sizing:border-box;display:block;width:100%;padding:12px 14px;border:2px solid #667085;border-radius:6px;background:#fff;font:inherit;font-size:1.125rem}.ds-field input:focus{border-color:#1c64c8;outline:3px solid #d6e6fb}.ds-field input[aria-invalid=true]{border-color:#b42318}.ds-field p{margin:12px 0 0;font-weight:700;color:#b42318}"
+    },
+    {
+      "name": "Cabeçalho com faixa de linhas",
+      "kind": "nav",
+      "refersTo": "header-bar",
+      "description": "Barra em tinta seguida da faixa das cinco linhas.",
+      "html": "<div class=\"ds-head\"><div class=\"ds-bar\"><strong>Sua solicitação a caminho</strong><span>Atendimento Inteligente</span></div><div class=\"ds-stripe\" aria-hidden=\"true\"><i style=\"background:#e8590c\"></i><i style=\"background:#1c64c8\"></i><i style=\"background:#0f8a5f\"></i><i style=\"background:#7a3fb8\"></i><i style=\"background:#667085\"></i></div></div>",
+      "css": ".ds-head{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;}.ds-bar{padding:20px;background:#101828;color:#fff}.ds-bar strong{display:block;font-size:1.65rem;font-weight:800;line-height:1.25}.ds-bar span{display:block;margin-top:2px;font-size:.875rem;opacity:.8}.ds-stripe{display:flex;height:10px}.ds-stripe i{flex:1}"
+    },
+    {
+      "name": "Linha e estações",
+      "kind": "custom",
+      "refersTo": "station-current",
+      "description": "Percurso da solicitação: concluída, atual e adiante.",
+      "html": "<ol class=\"ds-line\"><li class=\"ds-done\"><span class=\"ds-seg\"></span><span class=\"ds-dot\"></span><h3>Nome</h3><p>Valor preenchido</p></li><li class=\"ds-now\"><span class=\"ds-seg\"></span><span class=\"ds-dot\"></span><h3>Contato</h3></li><li class=\"ds-next\"><span class=\"ds-dot\"></span><h3>Mensagem</h3></li></ol>",
+      "css": ".ds-line{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;list-style:none;margin:0;padding:0;color:#101828}.ds-line li{position:relative;padding:0 0 28px 56px;min-height:34px}.ds-line h3{margin:0;font-size:1.25rem;font-weight:800;line-height:34px}.ds-line p{margin:0;color:#475467}.ds-dot{position:absolute;left:0;top:0;box-sizing:border-box;width:34px;height:34px;border-radius:9999px;border:8px solid #d0d5dd;background:#fff}.ds-seg{position:absolute;left:13px;top:32px;bottom:-2px;width:8px;background:#d0d5dd}.ds-done .ds-dot{border-color:#101828;background:#101828}.ds-done .ds-seg{background:#101828}.ds-now .ds-dot{border-color:#1c64c8;box-shadow:0 0 0 6px #d6e6fb}.ds-next h3{color:#475467}"
+    },
+    {
+      "name": "Placa do departamento",
+      "kind": "custom",
+      "refersTo": "terminal-plate",
+      "description": "Chegada ao departamento, na cor da linha.",
+      "html": "<div class=\"ds-plate\"><span aria-hidden=\"true\"></span><p>Suporte Técnico</p><h3>Departamento responsável</h3></div>",
+      "css": ".ds-plate{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;position:relative;padding:20px 20px 20px 76px;background:#1c64c8;color:#fff}.ds-plate span{position:absolute;top:24px;left:17px;box-sizing:border-box;width:40px;height:40px;border-radius:9999px;border:12px solid #fff}.ds-plate p{margin:0;font-size:1.875rem;font-weight:800;line-height:1.25}.ds-plate h3{margin:0;font-size:1.25rem;font-weight:700;line-height:1.25}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Linhas de Atendimento",
+    "overview": "O sistema é um diagrama de linhas de transporte: fundo branco, tinta quase preta, um traço grosso, estações circulares e uma cor por departamento. A pergunta que o visual responde é sempre a mesma: onde a solicitação está, o que já passou e para qual departamento foi.\n\nA linguagem é de sinalização. Texto direto em Overpass com pesos altos, áreas de cor chapada, contraste forte e nenhum enfeite. A interface é calma e sem tom festivo: a cor intensa aparece quando indica uma ação, um erro ou um departamento.\n\nO cliente ainda não tem identidade visual. Nome do produto e cores são provisórios e ficam concentrados em poucos arquivos (`frontend/src/style.css`, `frontend/src/lib/departamentos.ts`, `frontend/src/lib/marca.ts`) para troca simples.\n\nEste registro foi extraído do chat do assinante (`/`), a única superfície construída. O dashboard da equipe deve herdar paleta, tipografia, formas, controles e a codificação por departamento. Tabelas, filtros, contadores, navegação, cores de prioridade e de status e densidade para uso o dia inteiro ainda não existem no código e não estão definidos aqui.",
+    "keyCharacteristics": [
+      "Fundo branco plano, com a tinta escura em texto, cabeçalho e trecho percorrido.",
+      "Uma cor por departamento, com a tinta como cor de departamento desconhecido.",
+      "Linha de 8px e estações circulares como assinatura da marca.",
+      "Uma única família tipográfica, Overpass, com hierarquia por peso e tamanho.",
+      "Sem sombras de elevação.",
+      "Estados ditos em texto, além da cor."
+    ],
+    "rules": [
+      {
+        "name": "A Regra da Cor com Dono",
+        "body": "Uma cor de linha identifica um departamento. Não é reaproveitada como decoração, prioridade ou status.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Texto Grande na Placa",
+        "body": "Texto branco sobre cor de linha só em tamanho grande e negrito (a partir de 20px em peso 700). Laranja e verde não atingem 4,5:1 com branco; texto pequeno não vai sobre eles.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Nome Escrito",
+        "body": "O departamento sempre aparece por extenso. A cor reforça, nunca substitui o nome.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Peso",
+        "body": "A hierarquia vem de 400, 700 e 800 e do tamanho. Caixa normal em todo o texto.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra dos Algarismos Alinhados",
+        "body": "Protocolos e contagens que mudam usam algarismos tabulares.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra da Sinalização Plana",
+        "body": "Destaque se faz com cor chapada, peso e tamanho, não com sombra, degradê ou desfoque.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do obter a cor do departamento pelo slug em `lib/departamentos.ts` e usar a Tinta para os desconhecidos.",
+      "Do escrever o nome do departamento junto de qualquer marca na cor dele.",
+      "Do usar o Azul de Ação para o que é acionável, em foco ou atual.",
+      "Do manter foco visível de 3px em todo controle e atender WCAG 2.1 AA.",
+      "Do dizer o estado em texto (enviando, demora, espera, erro), além de mudar a cor.",
+      "Do manter a linha com 8px e as estações circulares quando representar o percurso de uma solicitação.",
+      "Do manter nome do produto e cores nos arquivos centrais, fáceis de trocar."
+    ],
+    "donts": [
+      "Don't usar cores de linha para prioridade, status ou enfeite.",
+      "Don't colocar texto pequeno em branco sobre as cores de linha.",
+      "Don't usar Cinza Trilho em texto ou na borda de campos.",
+      "Don't adicionar sombras de elevação, degradês ou desfoque.",
+      "Don't usar tom infantil ou festivo, nem animações que atrasem a tarefa.",
+      "Don't inventar logo, métricas, depoimentos ou promessa de prazo."
+    ]
+  }
+}
