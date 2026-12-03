@@ -9,19 +9,20 @@ DEPARTAMENTOS = [
     (
         "suporte-tecnico",
         "Suporte Técnico",
-        "Falhas, erros, defeitos, instabilidade, problemas de acesso ou senha e dúvidas "
-        "sobre o funcionamento de produtos e serviços.",
+        "Erros, falhas, instabilidade ou serviço fora do ar, problemas de login e senha "
+        "e dúvidas sobre como usar o sistema.",
     ),
     (
         "financeiro",
         "Financeiro",
-        "Cobranças, boletos, faturas, pagamentos, reembolsos, estornos e notas fiscais.",
+        "Cobrança da assinatura, falha no pagamento, cartão, boleto, fatura, nota fiscal, "
+        "reembolso e estorno.",
     ),
     (
         "comercial",
         "Comercial",
-        "Orçamentos, preços, planos, contratação, upgrade e informações sobre produtos "
-        "antes da compra.",
+        "Planos e preços, nova assinatura, upgrade, downgrade, cancelamento da assinatura "
+        "e informações antes da contratação.",
     ),
     (
         "ouvidoria",
