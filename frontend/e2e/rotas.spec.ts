@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
 for (const [rota, titulo] of [
-  ["/", "Fale com a gente"],
+  ["/", "Sua solicitação a caminho"],
   ["/login", "Entrar"],
   ["/dashboard", "Solicitações"],
 ]) {

@@ -48,6 +48,7 @@ class TestRegistro:
         assert retorno.json() == {
             "protocolo": solicitacao.protocolo,
             "departamento": "Financeiro",
+            "departamento_slug": "financeiro",
             "resposta": solicitacao.dados["resposta"],
         }
 
