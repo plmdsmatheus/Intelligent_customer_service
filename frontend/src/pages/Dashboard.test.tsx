@@ -41,6 +41,7 @@ const RESUMO = {
   contingencia: 4,
   por_status: { aberta: 17, em_andamento: 9, resolvida: 5 },
   por_prioridade: { baixa: 3, media: 15, alta: 11, urgente: 2 },
+  urgentes_pendentes: 1,
 }
 
 function json(corpo: unknown, status = 200) {
@@ -51,6 +52,8 @@ function json(corpo: unknown, status = 200) {
 }
 
 let lista: (consulta: URLSearchParams) => Promise<Response>
+let resumo: () => Promise<Response>
+let eu: typeof EU
 let acessoValido: string
 const servidor = vi.fn<typeof fetch>()
 
@@ -69,6 +72,8 @@ beforeEach(() => {
   guardarSessao({ access: "acesso-1", refresh: "renovacao-1" })
   acessoValido = "acesso-1"
   lista = async () => pagina([URGENTE, TRIAGEM])
+  resumo = async () => json(RESUMO)
+  eu = EU
   servidor.mockReset()
   servidor.mockImplementation(async (entrada, init = {}) => {
     const url = new URL(String(entrada), "http://teste")
@@ -79,8 +84,8 @@ beforeEach(() => {
     if (new Headers(init.headers).get("Authorization") !== `Bearer ${acessoValido}`) {
       return json({ detail: "Token inválido." }, 401)
     }
-    if (url.pathname === "/api/auth/me/") return json(EU)
-    if (url.pathname === "/api/solicitacoes/resumo/") return json(RESUMO)
+    if (url.pathname === "/api/auth/me/") return json(eu)
+    if (url.pathname === "/api/solicitacoes/resumo/") return resumo()
     if (url.pathname === "/api/solicitacoes/") return lista(url.searchParams)
     return json({}, 404)
   })
@@ -150,25 +155,19 @@ describe("lista de solicitações", () => {
     expect(primeira).not.toHaveTextContent("Revisar classificação")
   })
 
-  it("mostra os contadores", async () => {
+  it("resume no topo o que está aberto e o que é urgente", async () => {
     abrir()
 
-    const contadores = await screen.findByRole("region", { name: "Contadores" })
+    expect(await screen.findByText("17 abertas · 1 urgente")).toBeInTheDocument()
+    expect(screen.queryByRole("region", { name: "Contadores" })).not.toBeInTheDocument()
+  })
 
-    for (const [rotulo, valor] of [
-      ["Total", "31"],
-      ["Abertas", "17"],
-      ["Em andamento", "9"],
-      ["Resolvidas", "5"],
-      ["Urgente", "2"],
-      ["Alta", "11"],
-      ["Média", "15"],
-      ["Baixa", "3"],
-      ["Triagem manual", "4"],
-    ]) {
-      const termo = await within(contadores).findByText(rotulo, { selector: "dt" })
-      expect(termo.parentElement!.querySelector("dd")).toHaveTextContent(valor)
-    }
+  it("o resumo usa o plural certo", async () => {
+    resumo = async () =>
+      json({ ...RESUMO, por_status: { ...RESUMO.por_status, aberta: 1 }, urgentes_pendentes: 0 })
+    abrir()
+
+    expect(await screen.findByText("1 aberta · 0 urgentes")).toBeInTheDocument()
   })
 
   it("avisa enquanto carrega", async () => {
@@ -278,6 +277,120 @@ describe("filtros", () => {
     expect(endereco()).toBe("/dashboard")
     expect(await filtro("Prioridade")).toHaveValue("")
     expect(screen.queryByRole("button", { name: "Limpar filtros" })).not.toBeInTheDocument()
+  })
+})
+
+describe("filtro de departamento", () => {
+  const FILTRO = { name: "Departamento" }
+
+  it("não aparece para quem atende um departamento só, nem vale pelo endereço", async () => {
+    eu = { ...EU, departamentos: [FINANCEIRO] }
+    abrir("/dashboard?departamento=financeiro")
+
+    await linhas()
+
+    expect(screen.queryByRole("combobox", FILTRO)).not.toBeInTheDocument()
+    expect(screen.getByRole("combobox", { name: "Prioridade" })).toBeInTheDocument()
+    expect(consultasDaLista()).toEqual([""])
+  })
+
+  it("aparece para o administrador, mesmo com um departamento só", async () => {
+    eu = { ...EU, admin: true, departamentos: [FINANCEIRO] }
+    abrir()
+
+    expect(await screen.findByRole("combobox", FILTRO)).toBeInTheDocument()
+  })
+})
+
+describe("botão Atualizar", () => {
+  it("fica abaixo da lista e da paginação", async () => {
+    lista = async () => pagina([URGENTE], 45)
+    abrir()
+    const abaixo = (antes: Element, depois: Element) =>
+      Boolean(antes.compareDocumentPosition(depois) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+    const itens = await solicitacoes()
+
+    const paginacao = screen.getByRole("navigation", { name: "Páginas" })
+    expect(abaixo(itens, paginacao)).toBe(true)
+    expect(abaixo(paginacao, botao("Atualizar"))).toBe(true)
+  })
+})
+
+describe("página de indicadores", () => {
+  const contadores = () => screen.findByRole("region", { name: "Contadores" })
+
+  it("o dashboard leva até ela, e ela leva de volta", async () => {
+    const usuario = abrir()
+
+    await usuario.click(await screen.findByRole("link", { name: "Ver indicadores" }))
+
+    expect(endereco()).toBe("/indicadores")
+    expect(screen.getByRole("heading", { level: 1, name: "Indicadores" })).toBeInTheDocument()
+    await usuario.click(screen.getByRole("link", { name: "Ver solicitações" }))
+    expect(endereco()).toBe("/dashboard")
+  })
+
+  it("mostra todos os contadores, sem filtros", async () => {
+    abrir("/indicadores")
+
+    const regiao = await contadores()
+
+    for (const [rotulo, valor] of [
+      ["Total", "31"],
+      ["Abertas", "17"],
+      ["Em andamento", "9"],
+      ["Resolvidas", "5"],
+      ["Urgente", "2"],
+      ["Alta", "11"],
+      ["Média", "15"],
+      ["Baixa", "3"],
+      ["Triagem manual", "4"],
+    ]) {
+      const termo = within(regiao).getByText(rotulo, { selector: "dt" })
+      expect(termo.parentElement!.querySelector("dd")).toHaveTextContent(valor)
+    }
+    expect(consultasDoResumo()).toEqual([""])
+    expect(screen.getByText("Ana Souza")).toBeInTheDocument()
+    expect(botao("Sair")).toBeInTheDocument()
+  })
+
+  it("sem sessão, pede o login e depois volta a ela", async () => {
+    sessionStorage.clear()
+    abrir("/indicadores")
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Entrar" })).toBeInTheDocument()
+    expect(servidor).not.toHaveBeenCalled()
+  })
+
+  it("se falhar, avisa e deixa tentar de novo", async () => {
+    resumo = async () => json({}, 500)
+    const usuario = abrir("/indicadores")
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Não foi possível carregar os indicadores.",
+    )
+
+    resumo = async () => json(RESUMO)
+    await usuario.click(botao("Tentar novamente"))
+
+    expect(await contadores()).toBeInTheDocument()
+  })
+
+  it("se a sessão acabar, volta ao login com a explicação", async () => {
+    resumo = async () => json({}, 401)
+    abrir("/indicadores")
+
+    expect(await screen.findByText("Sua sessão expirou. Entre novamente.")).toBeInTheDocument()
+  })
+
+  it("se atualiza a cada 30 segundos", async () => {
+    vi.useFakeTimers()
+    abrir("/indicadores")
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+
+    await act(() => vi.advanceTimersByTimeAsync(30_000))
+
+    expect(consultasDoResumo()).toHaveLength(2)
   })
 })
 

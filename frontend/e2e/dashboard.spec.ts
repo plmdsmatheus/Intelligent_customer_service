@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
 
 const DEPARTAMENTO = { id: 1, nome: "Atendimento Geral", slug: "atendimento-geral" }
 
@@ -20,6 +20,7 @@ test("o atendente vê a lista, filtra e a tela não estoura a largura", async ({
             contingencia: 1,
             por_status: { aberta: 1, em_andamento: 0, resolvida: 0 },
             por_prioridade: { baixa: 0, media: 1, alta: 0, urgente: 0 },
+            urgentes_pendentes: 0,
           }
         : {
             count: 1,
@@ -54,4 +55,29 @@ test("o atendente vê a lista, filtra e a tela não estoura a largura", async ({
     )
     expect(sobra).toBe(0)
   }
+
+  // Cabeçalho e botão Atualizar no centro; o Sair continua no canto
+  await page.setViewportSize({ width: 1440, height: 800 })
+  // Mede o texto desenhado, pois a caixa de um bloco ocupa a largura toda mesmo sem centralizar
+  const bordas = (alvo: Locator) =>
+    alvo.evaluate((el) => {
+      const trecho = document.createRange()
+      trecho.selectNodeContents(el)
+      const caixa = trecho.getBoundingClientRect()
+      return [caixa.left, caixa.right]
+    })
+  const meio = async (primeiro: Locator, ultimo = primeiro) =>
+    ((await bordas(primeiro))[0] + (await bordas(ultimo))[1]) / 2
+  const cabecalho = page.getByRole("banner")
+  const nomeDoAtendente = cabecalho.getByText("Maria", { exact: true })
+  for (const centro of [
+    await meio(cabecalho.getByText("Solicitações", { exact: true })),
+    await meio(cabecalho.getByText("Atendimento Inteligente")),
+    await meio(nomeDoAtendente, cabecalho.getByText("Atendimento Geral")),
+  ]) {
+    expect(Math.abs(centro - 720)).toBeLessThan(12)
+  }
+  const caixa = (await page.getByRole("button", { name: "Atualizar" }).boundingBox())!
+  expect(Math.abs(caixa.x + caixa.width / 2 - 720)).toBeLessThan(12)
+  expect(await meio(page.getByRole("button", { name: "Sair" }))).toBeGreaterThan(1000)
 })

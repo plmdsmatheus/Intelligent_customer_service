@@ -5,6 +5,7 @@ for (const [rota, titulo] of [
   ["/login", "Entrar"],
   // Sem sessão, a área da equipe pede o login
   ["/dashboard", "Entrar"],
+  ["/indicadores", "Entrar"],
 ]) {
   test(`${rota} abre a tela ${titulo}`, async ({ page }) => {
     await page.goto(rota)

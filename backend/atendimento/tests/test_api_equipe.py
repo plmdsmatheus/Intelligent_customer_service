@@ -315,7 +315,19 @@ class TestResumo:
             "contingencia": 1,
             "por_status": {"aberta": 1, "em_andamento": 0, "resolvida": 1},
             "por_prioridade": {"baixa": 0, "media": 1, "alta": 0, "urgente": 1},
+            "urgentes_pendentes": 1,
         }
+
+    def test_urgente_resolvida_nao_conta_como_pendente(self, admin):
+        solicitacao(prioridade="urgente")
+        solicitacao(prioridade="urgente", status="em_andamento")
+        solicitacao(prioridade="urgente", status="resolvida")
+        solicitacao(prioridade="alta")
+        solicitacao("comercial", prioridade="urgente")
+
+        retorno = api_de(admin).get(RESUMO, {"departamento": "financeiro"})
+
+        assert retorno.json()["urgentes_pendentes"] == 2
 
     def test_filtrado_por_departamento(self, admin):
         solicitacao("financeiro")

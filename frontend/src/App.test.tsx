@@ -10,6 +10,7 @@ describe("rotas", () => {
     ["/login", "Entrar"],
     // Sem sessão, a área da equipe pede o login
     ["/dashboard", "Entrar"],
+    ["/indicadores", "Entrar"],
     ["/nao-existe", "Sua solicitação a caminho"],
   ])("%s mostra a tela %s", (rota, titulo) => {
     render(

@@ -60,7 +60,7 @@ beforeEach(() => {
     if (caminho.endsWith("/api/auth/refresh/")) return api.refresh(init)
     if (caminho.endsWith("/api/auth/me/")) return api.me(init)
     if (caminho.includes("/api/solicitacoes/resumo/")) {
-      return json({ total: 0, contingencia: 0, por_status: {}, por_prioridade: {} })
+      return json({ total: 0, contingencia: 0, por_status: {}, por_prioridade: {}, urgentes_pendentes: 0 })
     }
     if (caminho.includes("/api/solicitacoes/")) return json({ count: 0, results: [] })
     return json({}, 404)
