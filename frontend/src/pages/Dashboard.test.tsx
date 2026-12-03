@@ -377,7 +377,12 @@ describe("página de indicadores", () => {
   })
 
   it("se a sessão acabar, volta ao login com a explicação", async () => {
+    // O acesso é recusado nos contadores e a renovação também
     resumo = async () => json({}, 401)
+    const responder = servidor.getMockImplementation()!
+    servidor.mockImplementation(async (entrada, init) =>
+      String(entrada).endsWith("/api/auth/refresh/") ? json({}, 401) : responder(entrada, init),
+    )
     abrir("/indicadores")
 
     expect(await screen.findByText("Sua sessão expirou. Entre novamente.")).toBeInTheDocument()
