@@ -28,3 +28,7 @@ class ChatPorMinuto(_LimitePorIp):
 
 class ChatPorHora(_LimitePorIp):
     scope = "chat_hora"
+
+
+class LoginPorMinuto(_LimitePorIp):
+    scope = "login_minuto"

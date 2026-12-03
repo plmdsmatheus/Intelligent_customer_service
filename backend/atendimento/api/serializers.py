@@ -2,7 +2,7 @@ import re
 
 from rest_framework import serializers
 
-from atendimento.models import Solicitacao
+from atendimento.models import Departamento, Solicitacao
 
 CARACTERES_TELEFONE = re.compile(r"[\d\s()+-]*")
 
@@ -40,3 +40,65 @@ class SolicitacaoRegistradaSerializer(serializers.Serializer):
     protocolo = serializers.CharField()
     departamento = serializers.CharField(source="departamento.nome")
     resposta = serializers.CharField(source="dados.resposta")
+
+
+class DepartamentoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Departamento
+        fields = ["id", "nome", "slug"]
+
+
+class SolicitacaoResumidaSerializer(serializers.ModelSerializer):
+    departamento = DepartamentoSerializer()
+
+    class Meta:
+        model = Solicitacao
+        fields = [
+            "id",
+            "protocolo",
+            "nome",
+            "departamento",
+            "assunto",
+            "prioridade",
+            "status",
+            "origem",
+            "criado_em",
+            "atualizado_em",
+        ]
+
+
+class SolicitacaoDetalhadaSerializer(SolicitacaoResumidaSerializer):
+    class Meta(SolicitacaoResumidaSerializer.Meta):
+        fields = [*SolicitacaoResumidaSerializer.Meta.fields, "email", "telefone", "mensagem", "dados"]
+
+
+class FiltrosSerializer(serializers.Serializer):
+    departamento = serializers.SlugRelatedField(
+        slug_field="slug", queryset=Departamento.objects.all(), required=False
+    )
+    prioridade = serializers.ChoiceField(choices=Solicitacao.Prioridade.choices, required=False)
+    status = serializers.ChoiceField(choices=Solicitacao.Status.choices, required=False)
+
+
+class AlteracaoSerializer(serializers.Serializer):
+    """Os únicos campos que a equipe pode mudar; o restante é ignorado."""
+
+    departamento = serializers.SlugRelatedField(
+        slug_field="slug", queryset=Departamento.objects.filter(ativo=True), required=False
+    )
+    prioridade = serializers.ChoiceField(choices=Solicitacao.Prioridade.choices, required=False)
+    status = serializers.ChoiceField(choices=Solicitacao.Status.choices, required=False)
+
+
+class UsuarioSerializer(serializers.Serializer):
+    usuario = serializers.CharField()
+    nome = serializers.CharField(allow_blank=True)
+    admin = serializers.BooleanField()
+    departamentos = DepartamentoSerializer(many=True)
+
+
+class ResumoSerializer(serializers.Serializer):
+    total = serializers.IntegerField()
+    contingencia = serializers.IntegerField()
+    por_status = serializers.DictField(child=serializers.IntegerField())
+    por_prioridade = serializers.DictField(child=serializers.IntegerField())

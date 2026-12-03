@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -108,14 +109,25 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "chat_minuto": os.environ.get("THROTTLE_CHAT_MINUTO", "5/min"),
         "chat_hora": os.environ.get("THROTTLE_CHAT_HORA", "30/hour"),
+        "login_minuto": os.environ.get("THROTTLE_LOGIN_MINUTO", "5/min"),
     },
     # Quantos proxies confiáveis há na frente do backend. Com 0, X-Forwarded-For é ignorado
     "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")),
 }
 
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    "REFRESH_TOKEN_LIFETIME": timedelta(hours=12),
+}
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "Atendimento Inteligente API",
     "VERSION": "0.1.0",
+    # status e prioridade aparecem em vários serializers; nomes fixos evitam enums duplicados
+    "ENUM_NAME_OVERRIDES": {
+        "StatusEnum": "atendimento.models.Solicitacao.Status",
+        "PrioridadeEnum": "atendimento.models.Solicitacao.Prioridade",
+    },
 }
 
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")

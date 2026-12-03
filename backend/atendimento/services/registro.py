@@ -43,18 +43,32 @@ def registrar(nome, mensagem, email="", telefone="", cliente=None):
 
     # Fora de transação: a linha já está confirmada enquanto esperamos a IA
     resultado = classificar(entrada["mensagem"], cliente=cliente)
+    return _concluir(solicitacao.pk, resultado)
 
-    _aplicar(
+
+@transaction.atomic
+def _concluir(solicitacao_id, resultado):
+    """Aplica o resultado da IA sobre a versão atual da linha, que a equipe pode ter alterado."""
+    solicitacao = Solicitacao.objects.select_for_update().get(pk=solicitacao_id)
+    sugestao = {
+        "departamento": resultado.departamento,
+        "assunto": resultado.assunto,
+        "prioridade": resultado.prioridade,
+        "origem": resultado.origem,
+    }
+    # Correção feita pela equipe durante a chamada prevalece; a sugestão fica só no JSON
+    if solicitacao.origem != Solicitacao.Origem.MANUAL:
+        _aplicar(solicitacao, **sugestao)
+    _anotar_classificacao(
         solicitacao,
-        departamento=resultado.departamento,
-        assunto=resultado.assunto,
-        prioridade=resultado.prioridade,
-        origem=resultado.origem,
+        **sugestao,
         modelo=resultado.modelo,
         tempo_ms=resultado.tempo_ms,
         resposta_ia=resultado.resposta_ia,
         erro=resultado.erro,
     )
+    _montar_resposta(solicitacao)
+    # status fica de fora: a IA nunca o altera
     solicitacao.save(
         update_fields=["departamento", "assunto", "prioridade", "origem", "dados", "atualizado_em"]
     )
@@ -71,17 +85,22 @@ def _gravar_em_contingencia(entrada):
             dados={"entrada": entrada, "historico": []},
             **entrada,
         )
-        _aplicar(
+        contingencia = {
+            "departamento": padrao,
+            "assunto": ASSUNTO_CONTINGENCIA,
+            "prioridade": Solicitacao.Prioridade.MEDIA,
+            "origem": Solicitacao.Origem.CONTINGENCIA,
+        }
+        _aplicar(solicitacao, **contingencia)
+        _anotar_classificacao(
             solicitacao,
-            departamento=padrao,
-            assunto=ASSUNTO_CONTINGENCIA,
-            prioridade=Solicitacao.Prioridade.MEDIA,
-            origem=Solicitacao.Origem.CONTINGENCIA,
+            **contingencia,
             modelo=settings.GROQ_MODEL,
             tempo_ms=None,
             resposta_ia=None,
             erro="Classificação não concluída",
         )
+        _montar_resposta(solicitacao)
         try:
             # Savepoint: uma colisão de protocolo não invalida uma transação externa
             with transaction.atomic():
@@ -93,21 +112,26 @@ def _gravar_em_contingencia(entrada):
                 raise
 
 
-def _aplicar(solicitacao, *, departamento, assunto, prioridade, origem, **detalhes):
-    """Mantém colunas, JSON e resposta ao cliente coerentes entre si."""
+def _aplicar(solicitacao, *, departamento, assunto, prioridade, origem):
     solicitacao.departamento = departamento
     solicitacao.assunto = assunto
     solicitacao.prioridade = prioridade
     solicitacao.origem = origem
+
+
+def _anotar_classificacao(solicitacao, *, departamento, prioridade, origem, **detalhes):
     solicitacao.dados["classificacao"] = {
         "departamento": departamento.slug,
-        "assunto": assunto,
         "prioridade": str(prioridade),
         "origem": str(origem),
         **detalhes,
     }
+
+
+def _montar_resposta(solicitacao):
+    """Sempre cita o departamento que de fato ficou com a solicitação."""
     solicitacao.dados["resposta"] = RESPOSTA_PADRAO.format(
         nome=solicitacao.nome,
         protocolo=solicitacao.protocolo,
-        departamento=departamento.nome,
+        departamento=solicitacao.departamento.nome,
     )

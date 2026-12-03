@@ -1,7 +1,14 @@
 from django.urls import path
+from rest_framework_simplejwt.views import TokenRefreshView
 
-from atendimento.api.views import SolicitacoesView
+from atendimento.api import views
 
 urlpatterns = [
-    path("solicitacoes/", SolicitacoesView.as_view(), name="solicitacoes"),
+    path("auth/token/", views.LoginView.as_view(), name="token"),
+    path("auth/refresh/", TokenRefreshView.as_view(), name="token-refresh"),
+    path("auth/me/", views.EuView.as_view(), name="eu"),
+    path("solicitacoes/", views.SolicitacoesView.as_view(), name="solicitacoes"),
+    path("solicitacoes/resumo/", views.ResumoView.as_view(), name="resumo"),
+    path("solicitacoes/<int:pk>/", views.SolicitacaoView.as_view(), name="solicitacao"),
+    path("departamentos/", views.DepartamentosView.as_view(), name="departamentos"),
 ]
