@@ -220,16 +220,10 @@ test("o separador respira dos dois lados", async ({ page }) => {
   await abrirDashboard(page, { rota: "/dashboard?solicitacao=1" })
   await expect(titulo(page, 1)).toBeVisible()
 
-  for (const alvo of [
-    page.getByText(/19 urgentes/),
-    linha(page, 3).locator("p", { hasText: "ATD-20261203-A00003" }),
-    painel(page).getByText(/bruno/),
-  ]) {
-    const { antes, depois } = await folgas(alvo)
-    expect(depois).toBeGreaterThanOrEqual(4)
-    // Um lado não pode parecer colado em comparação com o outro
-    expect(Math.min(antes, depois) / Math.max(antes, depois)).toBeGreaterThan(0.6)
-  }
+  const { antes, depois } = await folgas(painel(page).getByText(/bruno/))
+  expect(depois).toBeGreaterThanOrEqual(4)
+  // Um lado não pode parecer colado em comparação com o outro
+  expect(Math.min(antes, depois) / Math.max(antes, depois)).toBeGreaterThan(0.6)
 })
 
 test("no celular, o cabeçalho é baixo, centralizado e sem sobreposição", async ({ page }) => {
@@ -370,18 +364,35 @@ for (const [largura, rota] of [
   [1440, "/dashboard?solicitacao=1"],
   [320, "/dashboard"],
 ] as const) {
-  test(`${largura}px ${rota}: o status ocupa a lateral direita de cada card`, async ({ page }) => {
+  test(`${largura}px ${rota}: o status é um trilho de três estações no card`, async ({ page }) => {
     const itens = com({}, { status: "em_andamento" }, { status: "resolvida" })
     await abrirDashboard(page, { largura, rota, itens })
     await expect(lista(page).getByRole("listitem")).toHaveCount(3)
 
-    for (const n of [1, 2, 3]) {
+    for (const [n, palavra] of [
+      [1, "Aberta"],
+      [2, "Em andamento"],
+      [3, "Resolvida"],
+    ] as const) {
       const card = linha(page, n)
-      const faixa = card.locator("[data-status]")
-      const [c, f] = [(await card.boundingBox())!, (await faixa.boundingBox({ timeout: 2000 }))!]
-      expect(Math.abs(c.x + c.width - (f.x + f.width))).toBeLessThanOrEqual(3)
-      expect(f.height).toBeGreaterThanOrEqual(c.height - 6)
-      expect(f.x).toBeGreaterThan(c.x + c.width / 2)
+      const trilho = card.locator("[data-status]")
+      const estacoes = trilho.locator("[data-estacao]")
+      await expect(estacoes).toHaveCount(3, { timeout: 2000 })
+      const pontos = await Promise.all([0, 1, 2].map(async (i) => (await estacoes.nth(i).boundingBox())!))
+      // Deitado, da esquerda para a direita, com o nome do status embaixo
+      expect(Math.abs(pontos[0].y - pontos[2].y)).toBeLessThan(2)
+      expect(pontos[1].x).toBeGreaterThan(pontos[0].x + pontos[0].width)
+      expect(pontos[2].x).toBeGreaterThan(pontos[1].x + pontos[1].width)
+      const nome = trilho.getByText(palavra, { exact: true })
+      expect((await nome.boundingBox())!.y).toBeGreaterThanOrEqual(pontos[0].y + pontos[0].height)
+      expect(await linhasDesenhadas(nome)).toBe(1)
+      // Não é mais um bloco pintado de alto a baixo
+      expect(await trilho.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+        "rgba(0, 0, 0, 0)",
+      )
+      const [c, t] = [(await card.boundingBox())!, (await trilho.boundingBox())!]
+      expect(t.height).toBeLessThan(c.height * 0.85)
+      if (largura >= 1440) expect(t.x).toBeGreaterThan(c.x + c.width / 2)
       const bordas = await card.evaluate((el) => {
         const e = getComputedStyle(el)
         return [e.borderTopWidth, e.borderRightWidth, e.borderBottomWidth, e.borderLeftWidth]
@@ -397,25 +408,40 @@ for (const [largura, rota] of [
   })
 }
 
-test("os três status têm pesos diferentes de tinta", async ({ page }) => {
+test("o trilho enche com tinta o que já foi percorrido, e apaga o resolvido", async ({ page }) => {
   const itens = com({}, { status: "em_andamento" }, { status: "resolvida" })
   await abrirDashboard(page, { itens })
-  const [aberta, andamento, resolvida] = await Promise.all(
-    [1, 2, 3].map((n) => cores(linha(page, n).locator("[data-status]"))),
-  )
+  const estacao = (n: number, i: number) =>
+    cores(linha(page, n).locator("[data-status] [data-estacao]").nth(i))
+  await expect(linha(page, 1).locator("[data-estacao]")).toHaveCount(3, { timeout: 2000 })
 
-  expect(aberta.fundo.luz).toBeLessThan(0.1)
-  expect(andamento.fundo.luz).toBeGreaterThan(0.6)
-  expect(andamento.fundo.croma).toBeGreaterThanOrEqual(0.08)
-  expect(andamento.fundo.h).toBeGreaterThan(195)
-  expect(andamento.fundo.h).toBeLessThan(235)
-  expect(resolvida.fundo.luz).toBeGreaterThan(0.6)
-  expect(resolvida.fundo.luz).toBeLessThan(0.95)
-  expect(resolvida.fundo.croma).toBeLessThan(0.08)
-  for (const faixa of [aberta, andamento, resolvida]) {
-    expect(faixa.contraste).toBeGreaterThanOrEqual(4.5)
-  }
+  expect((await estacao(1, 0)).fundo.luz).toBeLessThan(0.1)
+  expect((await estacao(1, 1)).fundo.luz).toBeGreaterThan(0.9)
+  expect((await estacao(2, 1)).fundo.luz).toBeLessThan(0.1)
+  expect((await estacao(2, 2)).fundo.luz).toBeGreaterThan(0.9)
+  const resolvida = (await estacao(3, 2)).fundo
+  expect(resolvida.luz).toBeGreaterThan(0.1)
+  expect(resolvida.luz).toBeLessThan(0.5)
+  expect(resolvida.croma).toBeLessThan(0.2)
 })
+
+for (const largura of [1440, 320]) {
+  test(`${largura}px: nos indicadores, voltar é um botão no alto à esquerda`, async ({ page }) => {
+    await abrirDashboard(page, { largura, rota: "/indicadores" })
+    const voltar = page.getByRole("link", { name: "Voltar às solicitações" })
+
+    const caixa = (await voltar.boundingBox({ timeout: 2000 }))!
+
+    expect(caixa.height).toBeGreaterThanOrEqual(44)
+    expect(await voltar.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("2px")
+    const margem = await page.getByRole("main").evaluate((el) => {
+      return el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft)
+    })
+    expect(Math.abs(caixa.x - margem)).toBeLessThan(3)
+    const contadores = (await page.getByRole("region", { name: "Contadores" }).boundingBox())!
+    expect(caixa.y + caixa.height).toBeLessThanOrEqual(contadores.y)
+  })
+}
 
 /** Botão só com o símbolo: quadrado de toque, com borda e sem texto à vista. */
 async function ehBotaoDeIcone(alvo: Locator) {

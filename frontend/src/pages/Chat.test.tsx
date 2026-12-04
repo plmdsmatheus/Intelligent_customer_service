@@ -95,6 +95,37 @@ describe("a linha de etapas", () => {
   })
 })
 
+describe("ícones", () => {
+  const comIcone = (elemento: Element) =>
+    expect(elemento.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
+
+  it("cada estação tem o seu, junto do título", () => {
+    abrir()
+
+    const desenhos = screen.getAllByRole("heading", { level: 2 }).map((titulo) => {
+      comIcone(titulo)
+      return titulo.querySelector("svg")!.innerHTML
+    })
+
+    expect(desenhos).toHaveLength(5)
+    expect(new Set(desenhos).size).toBe(5)
+  })
+
+  it("acompanham os botões do caminho até o envio", async () => {
+    const { usuario } = abrir()
+    comIcone(botao("Continuar"))
+    await informarNome(usuario)
+    comIcone(botao("Editar nome"))
+    await usuario.type(campo("E-mail"), "ana@lojasouza.com.br")
+    await continuar(usuario)
+    await usuario.type(campo("Sua mensagem"), MENSAGEM)
+    comIcone(botao("Revisar antes de enviar"))
+    await usuario.click(botao("Revisar antes de enviar"))
+
+    comIcone(botao("Enviar solicitação"))
+  })
+})
+
 describe("validação de cada etapa", () => {
   it("exige o nome", async () => {
     const { usuario } = abrir()

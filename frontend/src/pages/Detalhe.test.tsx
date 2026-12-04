@@ -156,6 +156,10 @@ const semPainel = () =>
 const abrirItem = async (usuario: UserEvent, assunto: string) =>
   usuario.click(await screen.findByRole("link", { name: assunto }))
 
+/** O desenho acompanha o texto e não é lido em voz alta. */
+const comIcone = (elemento: Element) =>
+  expect(elemento.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
+
 /** Painel aberto na solicitação 1, já carregado. */
 async function noDetalhe(rota = "/dashboard?solicitacao=1") {
   const usuario = abrir(rota)
@@ -279,6 +283,37 @@ describe("conteúdo", () => {
     const { dentro } = await noDetalhe()
 
     expect(dentro.queryByRole("link", { name: /^(E-mail|Ligar|WhatsApp)/ })).not.toBeInTheDocument()
+  })
+
+  it("acompanha protocolo, cliente e data com um ícone", async () => {
+    const { dentro } = await noDetalhe()
+
+    comIcone(dentro.getByText("ATD-20261203-000001"))
+    comIcone(dentro.getByText("Loja Souza"))
+    comIcone(dentro.getByText(/Recebida em/))
+  })
+
+  it("acompanha os títulos das seções e os campos com um ícone", async () => {
+    const { dentro } = await noDetalhe()
+
+    for (const nome of ["Resposta ao cliente", "Sugestão da IA", "Histórico de alterações"]) {
+      comIcone(dentro.getByRole("heading", { level: 3, name: nome }))
+    }
+    for (const nome of ["Status", "Prioridade", "Departamento"]) {
+      comIcone(dentro.getByText(nome, { selector: "label span" }))
+    }
+  })
+
+  it("voltar tem seta, fechar tem um xis e salvar tem seu ícone", async () => {
+    const { dentro, botao } = await noDetalhe()
+
+    const [voltar, fechar] = ["Voltar à lista", "Fechar"].map((texto) => {
+      const rotulo = dentro.getByText(texto)
+      comIcone(rotulo)
+      return rotulo.querySelector("svg")!.innerHTML
+    })
+    expect(voltar).not.toBe(fechar)
+    comIcone(botao("Salvar"))
   })
 
   it("mostra a resposta enviada ao cliente", async () => {

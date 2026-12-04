@@ -116,6 +116,20 @@ function abrir(rota = "/dashboard") {
   return userEvent.setup()
 }
 
+/** O desenho acompanha o texto e não é lido em voz alta. */
+const comIcone = (elemento: Element) =>
+  expect(elemento.querySelector("svg")).toHaveAttribute("aria-hidden", "true")
+
+async function itensDoResumo() {
+  const resumo = await screen.findByRole("list", { name: "Resumo" })
+  return within(resumo)
+    .getAllByRole("listitem")
+    .map((parte) => {
+      comIcone(parte)
+      return parte.textContent
+    })
+}
+
 const endereco = () => screen.getByTestId("endereco").textContent
 const solicitacoes = () => screen.findByRole("list", { name: "Solicitações" })
 const linhas = async () => within(await solicitacoes()).getAllByRole("listitem")
@@ -146,20 +160,33 @@ describe("lista de solicitações", () => {
     expect(segunda).toHaveTextContent("Aberta")
   })
 
-  it("marca o status de cada solicitação com a palavra e um símbolo", async () => {
+  it.each([
+    ["aberta", "Aberta", 1],
+    ["em_andamento", "Em andamento", 2],
+    ["resolvida", "Resolvida", 3],
+  ])("mostra o status %s num trilho de três estações", async (status, palavra, percorridas) => {
+    lista = async () => pagina([item(7, { status })])
     abrir()
 
-    const [primeira, segunda] = await linhas()
+    const [linha] = await linhas()
 
-    for (const [linha, status, palavra] of [
-      [primeira, "em_andamento", "Em andamento"],
-      [segunda, "aberta", "Aberta"],
-    ] as const) {
-      const faixa = linha.querySelector<HTMLElement>("[data-status]")
-      expect(faixa).toHaveAttribute("data-status", status)
-      expect(faixa).toHaveTextContent(palavra)
-      expect(faixa!.querySelector("svg")).toBeInTheDocument()
-    }
+    const trilho = linha.querySelector<HTMLElement>("[data-status]")!
+    expect(trilho).toHaveAttribute("data-status", status)
+    expect(trilho).toHaveTextContent(palavra)
+    expect(trilho.querySelectorAll("[data-estacao]")).toHaveLength(3)
+    expect(trilho.querySelectorAll("[data-estacao][data-percorrida]")).toHaveLength(percorridas)
+    expect(trilho.querySelectorAll("[data-trecho]")).toHaveLength(2)
+  })
+
+  it("acompanha cliente, protocolo e data com um ícone", async () => {
+    abrir()
+
+    const [primeira] = await linhas()
+
+    const dentro = within(primeira)
+    comIcone(dentro.getByText("Loja Souza"))
+    comIcone(dentro.getByText("ATD-20261203-000001"))
+    comIcone(primeira.querySelector("time")!.parentElement!)
   })
 
   it("o link dos indicadores é um ícone com o nome numa dica", async () => {
@@ -180,10 +207,10 @@ describe("lista de solicitações", () => {
     expect(primeira).not.toHaveTextContent("Revisar classificação")
   })
 
-  it("resume no topo o que está aberto e o que é urgente", async () => {
+  it("resume no topo o que está aberto e o que é urgente, cada um com seu ícone", async () => {
     abrir()
 
-    expect(await screen.findByText("17 abertas · 1 urgente")).toBeInTheDocument()
+    expect(await itensDoResumo()).toEqual(["17 abertas", "1 urgente"])
     expect(screen.queryByRole("region", { name: "Contadores" })).not.toBeInTheDocument()
   })
 
@@ -192,7 +219,7 @@ describe("lista de solicitações", () => {
       json({ ...RESUMO, por_status: { ...RESUMO.por_status, aberta: 1 }, urgentes_pendentes: 0 })
     abrir()
 
-    expect(await screen.findByText("1 aberta · 0 urgentes")).toBeInTheDocument()
+    expect(await itensDoResumo()).toEqual(["1 aberta", "0 urgentes"])
   })
 
   it("avisa enquanto carrega", async () => {
@@ -342,8 +369,47 @@ describe("botão Atualizar", () => {
   })
 })
 
+describe("ícones", () => {
+  it("acompanham os botões de ação", async () => {
+    lista = async () => pagina([URGENTE], 45)
+    abrir("/dashboard?status=aberta")
+    await solicitacoes()
+
+    for (const nome of ["Sair", "Atualizar", "Anterior", "Próxima", "Limpar filtros"]) {
+      comIcone(screen.getByRole("button", { name: nome }))
+    }
+  })
+
+  it("acompanham o botão de tentar de novo", async () => {
+    lista = async () => json({}, 500)
+    abrir()
+
+    comIcone(await screen.findByRole("button", { name: "Tentar novamente" }))
+  })
+
+  it("acompanham os rótulos dos filtros", async () => {
+    abrir()
+    await linhas()
+
+    for (const nome of ["Departamento", "Prioridade", "Status"]) {
+      comIcone(screen.getByText(nome, { selector: "label span" }))
+    }
+  })
+})
+
 describe("página de indicadores", () => {
   const contadores = () => screen.findByRole("region", { name: "Contadores" })
+
+  it("o botão de voltar fica antes dos contadores, com uma seta", async () => {
+    abrir("/indicadores")
+
+    const regiao = await contadores()
+
+    const voltar = screen.getByRole("link", { name: "Voltar às solicitações" })
+    comIcone(voltar)
+    expect(voltar.compareDocumentPosition(regiao) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByRole("link", { name: "Ver solicitações" })).not.toBeInTheDocument()
+  })
 
   it("o dashboard leva até ela, e ela leva de volta", async () => {
     const usuario = abrir()
@@ -352,7 +418,7 @@ describe("página de indicadores", () => {
 
     expect(endereco()).toBe("/indicadores")
     expect(screen.getByRole("heading", { level: 1, name: "Indicadores" })).toBeInTheDocument()
-    await usuario.click(screen.getByRole("link", { name: "Ver solicitações" }))
+    await usuario.click(screen.getByRole("link", { name: "Voltar às solicitações" }))
     expect(endereco()).toBe("/dashboard")
   })
 
@@ -374,6 +440,7 @@ describe("página de indicadores", () => {
     ]) {
       const termo = within(regiao).getByText(rotulo, { selector: "dt" })
       expect(termo.parentElement!.querySelector("dd")).toHaveTextContent(valor)
+      comIcone(termo.parentElement!)
     }
     expect(consultasDoResumo()).toEqual([""])
     expect(screen.getByText("Ana Souza")).toBeInTheDocument()
