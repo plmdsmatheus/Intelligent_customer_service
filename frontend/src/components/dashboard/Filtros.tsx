@@ -1,4 +1,4 @@
-import { BOTAO_SECUNDARIO } from "@/components/dashboard/estilos"
+import { BOTAO_SECUNDARIO, SELETOR } from "@/components/dashboard/estilos"
 import {
   PRIORIDADES,
   SEM_FILTROS,
@@ -31,7 +31,7 @@ export function Filtros({ valores, departamentos, aoMudar }: Props) {
           <select
             value={valores[nome]}
             onChange={(e) => aoMudar({ ...valores, [nome]: e.target.value })}
-            className="min-h-11 rounded-md border-2 border-borda-campo bg-background px-2.5 focus:border-primary focus:outline-3 focus:outline-primary-claro"
+            className={SELETOR}
           >
             <option value="">{todos}</option>
             {opcoes.map(([valor, texto]) => (

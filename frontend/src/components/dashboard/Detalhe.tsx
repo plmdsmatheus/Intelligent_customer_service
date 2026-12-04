@@ -1,6 +1,6 @@
 import { useCallback, useId, useState, type FormEvent, type ReactNode } from "react"
 import { Aviso, Botao } from "@/components/chat/controles"
-import { BOTAO_SECUNDARIO } from "@/components/dashboard/estilos"
+import { BOTAO_SECUNDARIO, SELETOR } from "@/components/dashboard/estilos"
 import { saiuDoAlcance, vaiPerderDeVista, type useDetalhe } from "@/components/dashboard/useDetalhe"
 import { formatarData } from "@/lib/datas"
 import { COR_NEUTRA, corDoDepartamento } from "@/lib/departamentos"
@@ -258,7 +258,7 @@ function Edicao({ item, usuario, departamentos, envio, salvar }: Painel & { item
               envio.reset()
               setEscolhas({ ...mudancas, [nome]: e.target.value })
             }}
-            className="min-h-11 rounded-md border-2 border-borda-campo bg-background px-2.5 focus:border-primary focus:outline-3 focus:outline-primary-claro"
+            className={SELETOR}
           >
             {valores.map(([valor, texto]) => (
               <option key={valor} value={valor}>

@@ -2,7 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ReactNode } from "react"
 import { Navigate, useLocation, useNavigate } from "react-router"
 import { Cabecalho } from "@/components/Cabecalho"
-import { Aviso, Botao } from "@/components/chat/controles"
+import { Aviso } from "@/components/chat/controles"
+import { BOTAO_SECUNDARIO } from "@/components/dashboard/estilos"
 import { corDoDepartamento } from "@/lib/departamentos"
 import { buscarDaEquipe, SessaoExpirada, type Usuario } from "@/lib/equipe"
 import { apagarSessao, lerSessao } from "@/lib/sessao"
@@ -68,7 +69,9 @@ export function AreaDaEquipe({ titulo, eu, erros, children }: Props) {
         ) : eu.error ? (
           <div className="mx-auto max-w-sm space-y-3 text-center">
             <Aviso>Não foi possível carregar seus dados.</Aviso>
-            <Botao onClick={() => eu.refetch()}>Tentar novamente</Botao>
+            <button type="button" className={BOTAO_SECUNDARIO} onClick={() => eu.refetch()}>
+              Tentar novamente
+            </button>
           </div>
         ) : (
           <p role="status" className="text-center text-muted-foreground">
