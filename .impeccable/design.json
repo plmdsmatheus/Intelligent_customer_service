@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T22:49:20+00:00",
+  "generatedAt": "2026-12-04T00:24:58+00:00",
   "title": "Design System: Atendimento Inteligente",
   "extensions": {
     "colorMeta": {
@@ -256,11 +256,11 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Nome de cada estação."
+        "purpose": "Nome de estação, resumo da lista e número dos contadores."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Instruções, valores e avisos de andamento."
+        "purpose": "Instruções, valores, seletores e texto do detalhe."
       },
       "input": {
         "displayName": "Input",
@@ -272,11 +272,19 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Rótulo de campo, link de ação e erro."
+        "purpose": "Rótulo de campo, links, botão secundário e erro."
       },
       "caption": {
         "displayName": "Caption",
-        "purpose": "Nome do produto e contador de caracteres."
+        "purpose": "Metadados: produto, solicitante, protocolo, datas e rótulos de contador."
+      },
+      "detail-title": {
+        "displayName": "Detail title",
+        "purpose": "Assunto no painel de detalhe."
+      },
+      "label-small": {
+        "displayName": "Label small",
+        "purpose": "Rótulo de seletor, status, prioridade e marca de revisão."
       }
     },
     "shadows": [
@@ -284,6 +292,11 @@
         "name": "halo-estacao-atual",
         "value": "0 0 0 6px #d6e6fb",
         "purpose": "Marca a estação atual. Não é elevação."
+      },
+      {
+        "name": "anel-ponto-cabecalho",
+        "value": "0 0 0 2px #ffffff",
+        "purpose": "Separa o ponto de departamento do cabeçalho escuro. Não é elevação."
       }
     ],
     "motion": [
@@ -298,7 +311,20 @@
         "purpose": "Transição de cor do botão principal."
       }
     ],
-    "breakpoints": []
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
   },
   "components": [
     {
@@ -321,7 +347,7 @@
       "name": "Link de ação",
       "kind": "button",
       "refersTo": "link-action",
-      "description": "Ação secundária, como Editar.",
+      "description": "Ação secundária no chat, como Editar.",
       "html": "<button class=\"ds-link\">Editar</button>",
       "css": ".ds-link{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;padding:10px 4px;border:0;border-radius:4px;background:none;color:#1c64c8;font-size:1rem;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.ds-link:hover{color:#154e9e}.ds-link:focus-visible{outline:3px solid #1c64c8}"
     },
@@ -337,7 +363,7 @@
       "name": "Cabeçalho com faixa de linhas",
       "kind": "nav",
       "refersTo": "header-bar",
-      "description": "Barra em tinta seguida da faixa das cinco linhas.",
+      "description": "Barra em tinta seguida da faixa das cinco linhas; forma alinhada à esquerda (chat e login).",
       "html": "<div class=\"ds-head\"><div class=\"ds-bar\"><strong>Sua solicitação a caminho</strong><span>Atendimento Inteligente</span></div><div class=\"ds-stripe\" aria-hidden=\"true\"><i style=\"background:#e8590c\"></i><i style=\"background:#1c64c8\"></i><i style=\"background:#0f8a5f\"></i><i style=\"background:#7a3fb8\"></i><i style=\"background:#667085\"></i></div></div>",
       "css": ".ds-head{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;}.ds-bar{padding:20px;background:#101828;color:#fff}.ds-bar strong{display:block;font-size:1.65rem;font-weight:800;line-height:1.25}.ds-bar span{display:block;margin-top:2px;font-size:.875rem;opacity:.8}.ds-stripe{display:flex;height:10px}.ds-stripe i{flex:1}"
     },
@@ -356,28 +382,113 @@
       "description": "Chegada ao departamento, na cor da linha.",
       "html": "<div class=\"ds-plate\"><span aria-hidden=\"true\"></span><p>Suporte Técnico</p><h3>Departamento responsável</h3></div>",
       "css": ".ds-plate{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;position:relative;padding:20px 20px 20px 76px;background:#1c64c8;color:#fff}.ds-plate span{position:absolute;top:24px;left:17px;box-sizing:border-box;width:40px;height:40px;border-radius:9999px;border:12px solid #fff}.ds-plate p{margin:0;font-size:1.875rem;font-weight:800;line-height:1.25}.ds-plate h3{margin:0;font-size:1.25rem;font-weight:700;line-height:1.25}"
+    },
+    {
+      "name": "Botão inativo",
+      "kind": "button",
+      "refersTo": "button-primary-inactive",
+      "description": "Principal sem nada a fazer, como Salvar sem mudanças.",
+      "html": "<button class=\"ds-off\" aria-disabled=\"true\">Salvar</button>",
+      "css": ".ds-off{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;width:100%;min-height:52px;padding:12px 20px;border:2px solid #d0d5dd;border-radius:6px;background:#fff;color:#475467;font-size:1.125rem;font-weight:800;cursor:default}.ds-off:focus-visible{outline:3px solid #1c64c8;outline-offset:3px}"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ações de apoio na equipe.",
+      "html": "<button class=\"ds-sec\">Atualizar</button> <button class=\"ds-sec\" aria-disabled=\"true\">Anterior</button>",
+      "css": ".ds-sec{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;min-height:44px;padding:0 16px;border:2px solid #667085;border-radius:6px;background:#fff;color:#101828;font-size:1rem;font-weight:700;cursor:pointer}.ds-sec:hover{border-color:#1c64c8;color:#1c64c8}.ds-sec:focus-visible{outline:3px solid #1c64c8;outline-offset:2px}.ds-sec[aria-disabled=true]{border-color:#d0d5dd;color:#475467;cursor:default}"
+    },
+    {
+      "name": "Botão de ícone",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Copiar protocolo no chat.",
+      "html": "<button class=\"ds-ico\" aria-label=\"Copiar protocolo\" title=\"Copiar protocolo\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/></svg></button>",
+      "css": ".ds-ico{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:6px;background:none;color:#1c64c8;cursor:pointer;transition:background-color 150ms cubic-bezier(0.4,0,0.2,1)}.ds-ico:hover{background:#d6e6fb}.ds-ico:focus-visible{outline:3px solid #1c64c8}"
+    },
+    {
+      "name": "Seletor",
+      "kind": "input",
+      "refersTo": "select-field",
+      "description": "Filtros e edição da solicitação.",
+      "html": "<label class=\"ds-sel\">Prioridade<select><option>Todas</option><option>Urgente</option></select></label>",
+      "css": ".ds-sel{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;display:flex;flex-direction:column;gap:4px;font-size:.875rem;font-weight:700;color:#101828}.ds-sel select{min-height:44px;padding:0 10px;border:2px solid #667085;border-radius:6px;background:#fff;font:400 1rem 'Overpass Variable',sans-serif}.ds-sel select:focus{border-color:#1c64c8;outline:3px solid #d6e6fb}"
+    },
+    {
+      "name": "Cabeçalho da equipe",
+      "kind": "nav",
+      "refersTo": "header-bar",
+      "description": "Centrado, com Sair no canto; compacto abaixo de 640px.",
+      "html": "<header class=\"ds-th\"><button>Sair</button><strong>Solicitações</strong><span>Atendimento Inteligente</span><p><b>Nome do atendente</b><span><i style=\"background:#0f8a5f\"></i>Financeiro</span></p></header>",
+      "css": ".ds-th{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;position:relative;padding:12px 20px;background:#101828;color:#fff;text-align:center}.ds-th strong{display:block;font-size:1.5rem;font-weight:800;line-height:1.25}.ds-th>span{display:block;font-size:.875rem;opacity:.8}.ds-th p{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;margin:8px 0 0}.ds-th p span{display:flex;align-items:center;gap:8px}.ds-th i{width:12px;height:12px;border-radius:9999px;box-shadow:0 0 0 2px #fff}.ds-th button{position:absolute;top:12px;right:12px;min-height:44px;padding:0 12px;border:2px solid #fff;border-radius:6px;background:none;color:#fff;font:700 1rem 'Overpass Variable',sans-serif;cursor:pointer}.ds-th button:hover{background:#fff;color:#101828}.ds-th button:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(min-width:640px){.ds-th{padding:20px}.ds-th strong{font-size:1.65rem}.ds-th p{margin-top:16px}.ds-th button{top:20px;right:20px;padding:0 16px}}"
+    },
+    {
+      "name": "Selos de prioridade",
+      "kind": "chip",
+      "refersTo": "priority-urgente",
+      "description": "Urgente, Alta, Média e Baixa; resolvida usa o estilo de Baixa.",
+      "html": "<span class=\"ds-p ds-u\">Urgente</span> <span class=\"ds-p ds-a\">Alta</span> <span class=\"ds-p ds-m\">Média</span> <span class=\"ds-p ds-b\">Baixa</span>",
+      "css": ".ds-p{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;display:inline-block;padding:2px 8px;border-radius:4px;font-size:.875rem;color:#101828}.ds-u{background:#b42318;color:#fff;font-weight:800}.ds-a{border:2px solid #b42318;color:#b42318;font-weight:800}.ds-m{border:2px solid #d0d5dd;font-weight:700}.ds-b{border:2px solid #d0d5dd;color:#475467}"
+    },
+    {
+      "name": "Marca de revisão",
+      "kind": "chip",
+      "refersTo": "review-mark",
+      "description": "Classificação que veio da contingência.",
+      "html": "<p class=\"ds-rv\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>Revisar classificação</p>",
+      "css": ".ds-rv{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;margin:0;padding:2px 8px;border:2px dashed #101828;border-radius:4px;color:#101828;font-size:.875rem;font-weight:700}"
+    },
+    {
+      "name": "Linha da lista",
+      "kind": "card",
+      "refersTo": "list-row",
+      "description": "Solicitação na lista; clicável por inteiro. Colunas a partir de 768px.",
+      "html": "<ul class=\"ds-ls\"><li><span class=\"ds-tag\">Alta</span><div><a href=\"#\">Cobrança duplicada no cartão</a><small>Ana Souza &#8201;· &#8196;ATD-20261203-A00001</small></div><p><i></i>Financeiro</p><p><b>Aberta</b><time>03/12, 14:11</time></p></li></ul>",
+      "css": ".ds-ls{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;list-style:none;margin:0;padding:0;border-block:2px solid #d0d5dd;color:#101828}.ds-ls li{position:relative;display:grid;gap:6px 24px;padding:12px}.ds-ls li:hover{background:rgb(214 230 251 / .4)}.ds-ls a{display:block;color:inherit;font-weight:800;text-decoration:none;text-underline-offset:4px}.ds-ls a::after{content:'';position:absolute;inset:0}.ds-ls li:hover a{color:#1c64c8;text-decoration:underline}.ds-ls a:focus-visible{outline:3px solid #1c64c8}.ds-ls small,.ds-ls time{display:block;color:#475467;font-size:.875rem}.ds-ls p{margin:0}.ds-ls i{display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:9999px;background:#0f8a5f}.ds-ls b{display:block;font-size:.875rem}.ds-tag{justify-self:start;align-self:center;padding:2px 8px;border:2px solid #b42318;border-radius:4px;color:#b42318;font-size:.875rem;font-weight:800}@media(min-width:768px){.ds-ls li{grid-template-columns:7.5rem minmax(0,1fr) 14rem 9rem;align-items:center}}"
+    },
+    {
+      "name": "Histórico como linha",
+      "kind": "custom",
+      "refersTo": "history-station",
+      "description": "Alterações da solicitação; a transferência toma a cor do destino.",
+      "html": "<ol class=\"ds-h\"><li><span class=\"ds-s\"></span><i></i><b>maria &#8201;· &#8196;03/12, 15:00</b><p>Status: Aberta → Em andamento</p></li><li><i style=\"border-color:#0f8a5f\"></i><b>carlos &#8201;· &#8196;03/12, 16:10</b><p>Departamento: Comercial → Financeiro</p></li></ol>",
+      "css": ".ds-h{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;list-style:none;margin:0;padding:0;color:#101828}.ds-h li{position:relative;padding:0 0 16px 36px}.ds-h li:last-child{padding-bottom:0}.ds-h p{margin:0}.ds-h i{position:absolute;left:0;top:2px;box-sizing:border-box;width:20px;height:20px;border:5px solid #101828;border-radius:9999px;background:#fff}.ds-s{position:absolute;left:6px;top:20px;bottom:-4px;width:8px;background:#101828}"
+    },
+    {
+      "name": "Contadores",
+      "kind": "custom",
+      "description": "Totais por status, prioridade e triagem manual.",
+      "html": "<div class=\"ds-c\"><dl><div><dt>Total</dt><dd>128</dd></div></dl><dl><div><dt>Abertas</dt><dd>28</dd></div><div><dt>Resolvidas</dt><dd>91</dd></div></dl></div>",
+      "css": ".ds-c{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;display:flex;flex-wrap:wrap;justify-content:center;gap:16px 32px;text-align:center;color:#101828}.ds-c dl{display:flex;gap:20px;margin:0}.ds-c dt{font-size:.875rem;color:#475467}.ds-c dd{margin:0;font-size:1.25rem;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}"
     }
   ],
   "narrative": {
     "northStar": "Linhas de Atendimento",
-    "overview": "O sistema é um diagrama de linhas de transporte: fundo branco, tinta quase preta, um traço grosso, estações circulares e uma cor por departamento. A pergunta que o visual responde é sempre a mesma: onde a solicitação está, o que já passou e para qual departamento foi.\n\nA linguagem é de sinalização. Texto direto em Overpass com pesos altos, áreas de cor chapada, contraste forte e nenhum enfeite. A interface é calma e sem tom festivo: a cor intensa aparece quando indica uma ação, um erro ou um departamento.\n\nO cliente ainda não tem identidade visual. Nome do produto e cores são provisórios e ficam concentrados em poucos arquivos (`frontend/src/style.css`, `frontend/src/lib/departamentos.ts`, `frontend/src/lib/marca.ts`) para troca simples.\n\nEste registro foi extraído do chat do assinante (`/`), a única superfície construída. O dashboard da equipe deve herdar paleta, tipografia, formas, controles e a codificação por departamento. Tabelas, filtros, contadores, navegação, cores de prioridade e de status e densidade para uso o dia inteiro ainda não existem no código e não estão definidos aqui.",
+    "overview": "O sistema é um diagrama de linhas de transporte: fundo branco, tinta quase preta, um traço grosso, estações circulares e uma cor por departamento. A pergunta que o visual responde é sempre a mesma: onde a solicitação está, o que já passou e para qual departamento foi.\n\nA linguagem é de sinalização. Texto direto em Overpass com pesos altos, áreas de cor chapada, contraste forte e nenhum enfeite. A interface é calma e sem tom festivo: a cor intensa aparece quando indica uma ação, um erro ou um departamento.\n\nO cliente ainda não tem identidade visual. Nome do produto e cores são provisórios e ficam concentrados em poucos arquivos (`frontend/src/style.css`, `frontend/src/lib/departamentos.ts`, `frontend/src/lib/marca.ts`) para troca simples.\n\nO sistema cobre duas áreas. O chat do assinante (`/`) é uma coluna estreita, de controles grandes, que conduz uma solicitação por vez. A área da equipe (`/login`, `/dashboard`, `/indicadores`) usa a mesma paleta, tipografia, formas e codificação por departamento numa composição mais densa, para uso no computador durante o expediente: lista com filtros, painel de detalhe e controles de 44px.\n\n`/indicadores` é provisória: hoje mostra apenas os contadores e a volta para a lista. Gráficos e a medição de acerto da IA ainda serão especificados; este registro não define estilo de gráfico.",
     "keyCharacteristics": [
       "Fundo branco plano, com a tinta escura em texto, cabeçalho e trecho percorrido.",
       "Uma cor por departamento, com a tinta como cor de departamento desconhecido.",
       "Linha de 8px e estações circulares como assinatura da marca.",
       "Uma única família tipográfica, Overpass, com hierarquia por peso e tamanho.",
       "Sem sombras de elevação.",
+      "Na equipe, a urgência se acha pelo peso e pelo Vermelho Erro, sempre com a palavra escrita.",
       "Estados ditos em texto, além da cor."
     ],
     "rules": [
       {
         "name": "A Regra da Cor com Dono",
-        "body": "Uma cor de linha identifica um departamento. Não é reaproveitada como decoração, prioridade ou status.",
+        "body": "Uma cor de linha identifica um departamento. Não é reaproveitada como decoração, prioridade ou status. A faixa sob o cabeçalho, que mostra o conjunto das linhas, é o único uso sem um departamento específico.",
         "section": "colors"
       },
       {
         "name": "A Regra do Texto Grande na Placa",
         "body": "Texto branco sobre cor de linha só em tamanho grande e negrito (a partir de 20px em peso 700). Laranja e verde não atingem 4,5:1 com branco; texto pequeno não vai sobre eles.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Vermelho que Pede Ação",
+        "body": "O Vermelho Erro diz o que falhou ou o que é urgente. Na prioridade, só Urgente e Alta o usam, e a solicitação resolvida perde a cor: o selo mantém a palavra no estilo neutro da prioridade Baixa.",
         "section": "colors"
       },
       {
@@ -396,6 +507,11 @@
         "section": "typography"
       },
       {
+        "name": "A Regra do Respiro no Separador",
+        "body": "Dados na mesma linha se separam pelo \"·\" de `lib/texto.ts` (`SEPARADOR`), com espaço extra dos dois lados, mais largo à direita, porque o ponto da Overpass é desenhado encostado nesse lado. Não se digita \" · \" à mão.",
+        "section": "typography"
+      },
+      {
         "name": "A Regra da Sinalização Plana",
         "body": "Destaque se faz com cor chapada, peso e tamanho, não com sombra, degradê ou desfoque.",
         "section": "elevation"
@@ -404,16 +520,22 @@
     "dos": [
       "Do obter a cor do departamento pelo slug em `lib/departamentos.ts` e usar a Tinta para os desconhecidos.",
       "Do escrever o nome do departamento junto de qualquer marca na cor dele.",
-      "Do usar o Azul de Ação para o que é acionável, em foco ou atual.",
+      "Do usar o Azul de Ação para ações principais, links, hover, foco e o que é atual.",
       "Do manter foco visível de 3px em todo controle e atender WCAG 2.1 AA.",
       "Do dizer o estado em texto (enviando, demora, espera, erro), além de mudar a cor.",
       "Do manter a linha com 8px e as estações circulares quando representar o percurso de uma solicitação.",
-      "Do manter nome do produto e cores nos arquivos centrais, fáceis de trocar."
+      "Do manter nome do produto e cores nos arquivos centrais, fáceis de trocar.",
+      "Do escrever a prioridade e o status por extenso; peso e cor só ajudam a achar o urgente.",
+      "Do distinguir botão inativo (contorno claro) de ocupado (cinza cheio) no botão principal.",
+      "Do separar dados em linha com o `SEPARADOR` de `lib/texto.ts`.",
+      "Do manter botões e seletores da equipe com pelo menos 44px de altura."
     ],
     "donts": [
       "Don't usar cores de linha para prioridade, status ou enfeite.",
+      "Don't manter o destaque vermelho de prioridade numa solicitação resolvida.",
+      "Don't usar o Vermelho Erro em prioridade Média ou Baixa, nem em status.",
       "Don't colocar texto pequeno em branco sobre as cores de linha.",
-      "Don't usar Cinza Trilho em texto ou na borda de campos.",
+      "Don't usar Cinza Trilho em texto ou na borda de campos e controles ativos.",
       "Don't adicionar sombras de elevação, degradês ou desfoque.",
       "Don't usar tom infantil ou festivo, nem animações que atrasem a tarefa.",
       "Don't inventar logo, métricas, depoimentos ou promessa de prazo."

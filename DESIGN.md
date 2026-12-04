@@ -29,6 +29,11 @@ typography:
     fontSize: "1.65rem"
     fontWeight: 800
     lineHeight: 1.25
+  detail-title:
+    fontFamily: "Overpass Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 800
+    lineHeight: 1.25
   title:
     fontFamily: "Overpass Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.25rem"
@@ -56,6 +61,10 @@ typography:
     fontFamily: "Overpass Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
+  label-small:
+    fontFamily: "Overpass Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 700
 rounded:
   sm: "4px"
   md: "6px"
@@ -67,6 +76,9 @@ spacing:
   lg: "28px"
   xl: "32px"
   gutter-linha: "56px"
+  gutter-historico: "36px"
+  row: "12px"
+  section: "24px"
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
@@ -115,6 +127,91 @@ components:
     textColor: "{colors.primary-foreground}"
     typography: "{typography.display}"
     padding: "20px 20px 20px 76px"
+  button-primary-inactive:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.muted-foreground}"
+  button-secondary:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
+    height: "44px"
+  button-secondary-hover:
+    textColor: "{colors.primary}"
+  button-secondary-inactive:
+    textColor: "{colors.muted-foreground}"
+  button-exit:
+    backgroundColor: "{colors.foreground}"
+    textColor: "{colors.background}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
+    height: "44px"
+  button-exit-hover:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+  button-icon:
+    textColor: "{colors.primary}"
+    rounded: "{rounded.md}"
+    size: "44px"
+  button-icon-hover:
+    backgroundColor: "{colors.primary-claro}"
+  select-field:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: "0 10px"
+    height: "44px"
+  priority-urgente:
+    backgroundColor: "{colors.destructive}"
+    textColor: "{colors.primary-foreground}"
+    typography: "{typography.label-small}"
+    rounded: "{rounded.sm}"
+    padding: "2px 8px"
+  priority-alta:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.destructive}"
+    typography: "{typography.label-small}"
+    rounded: "{rounded.sm}"
+    padding: "2px 8px"
+  priority-media:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.label-small}"
+    rounded: "{rounded.sm}"
+    padding: "2px 8px"
+  priority-baixa:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.muted-foreground}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.sm}"
+    padding: "2px 8px"
+  review-mark:
+    textColor: "{colors.foreground}"
+    typography: "{typography.label-small}"
+    rounded: "{rounded.sm}"
+    padding: "2px 8px"
+  list-row:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.body}"
+    padding: "12px"
+  list-row-hover:
+    backgroundColor: "rgb(214 230 251 / 0.4)"
+  list-row-open:
+    backgroundColor: "{colors.primary-claro}"
+  detail-panel:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.md}"
+    padding: "20px"
+    width: "26rem"
+  history-station:
+    backgroundColor: "{colors.background}"
+    rounded: "{rounded.full}"
+    size: "20px"
 ---
 
 # Design System: Atendimento Inteligente
@@ -129,7 +226,9 @@ A linguagem é de sinalização. Texto direto em Overpass com pesos altos, área
 
 O cliente ainda não tem identidade visual. Nome do produto e cores são provisórios e ficam concentrados em poucos arquivos (`frontend/src/style.css`, `frontend/src/lib/departamentos.ts`, `frontend/src/lib/marca.ts`) para troca simples.
 
-Este registro foi extraído do chat do assinante (`/`), a única superfície construída. O dashboard da equipe deve herdar paleta, tipografia, formas, controles e a codificação por departamento. Tabelas, filtros, contadores, navegação, cores de prioridade e de status e densidade para uso o dia inteiro ainda não existem no código e não estão definidos aqui.
+O sistema cobre duas áreas. O chat do assinante (`/`) é uma coluna estreita, de controles grandes, que conduz uma solicitação por vez. A área da equipe (`/login`, `/dashboard`, `/indicadores`) usa a mesma paleta, tipografia, formas e codificação por departamento numa composição mais densa, para uso no computador durante o expediente: lista com filtros, painel de detalhe e controles de 44px.
+
+`/indicadores` é provisória: hoje mostra apenas os contadores e a volta para a lista. Gráficos e a medição de acerto da IA ainda serão especificados; este registro não define estilo de gráfico.
 
 **Key Characteristics:**
 - Fundo branco plano, com a tinta escura em texto, cabeçalho e trecho percorrido.
@@ -137,6 +236,7 @@ Este registro foi extraído do chat do assinante (`/`), a única superfície con
 - Linha de 8px e estações circulares como assinatura da marca.
 - Uma única família tipográfica, Overpass, com hierarquia por peso e tamanho.
 - Sem sombras de elevação.
+- Na equipe, a urgência se acha pelo peso e pelo Vermelho Erro, sempre com a palavra escrita.
 - Estados ditos em texto, além da cor.
 
 ## Colors
@@ -144,9 +244,9 @@ Este registro foi extraído do chat do assinante (`/`), a única superfície con
 Branco e tinta fazem a estrutura; um azul de ação e cinco cores de linha carregam o significado.
 
 ### Primary
-- **Azul de Ação** (`primary`): botão principal, links de ação, estação atual, cursor de texto e foco.
+- **Azul de Ação** (`primary`): botão principal, links de ação e de texto, botão de ícone, hover do botão secundário, estação atual, cursor de texto e foco.
 - **Azul Profundo** (`primary-forte`): hover do botão e dos links.
-- **Azul Névoa** (`primary-claro`): halo da estação atual, contorno do campo em foco e seleção de texto.
+- **Azul Névoa** (`primary-claro`): halo da estação atual, contorno de campos e seletores em foco, seleção de texto, linha da lista com o painel aberto (cheio), linha sob o ponteiro (a 40%) e hover do botão de ícone.
 
 ### Secondary: cores de linha
 - **Laranja Comercial** (`linha-comercial`)
@@ -156,20 +256,22 @@ Branco e tinta fazem a estrutura; um azul de ação e cinco cores de linha carre
 - **Cinza Atendimento Geral** (`linha-atendimento-geral`)
 - **Tinta Neutra** (`linha-neutra`): departamentos criados depois no Django Admin.
 
-A cor é escolhida pelo slug do departamento em `lib/departamentos.ts`. No chat, aparece na faixa de cinco cores sob o cabeçalho (sem a neutra), no trecho final da linha e na placa do departamento.
+A cor é escolhida pelo slug do departamento em `lib/departamentos.ts`. Aparece na faixa de cinco cores sob o cabeçalho de todas as páginas (sem a neutra, e ali decorativa); no chat, no trecho final da linha e na placa do departamento; na equipe, no ponto de 12px antes do nome (na lista e no cabeçalho, onde ganha anel branco de 2px) e na estação do histórico que registra uma transferência.
 
 ### Neutral
 - **Branco** (`background`): fundo de toda a página e miolo das estações.
-- **Tinta** (`foreground`): texto, cabeçalho, estações concluídas e trecho percorrido.
-- **Cinza Texto** (`muted-foreground`): valores preenchidos, instruções, estações adiante e botão ocupado.
-- **Cinza Contorno** (`borda-campo`): borda dos campos.
-- **Cinza Trilho** (`trilho`): trecho e estações ainda não alcançados. Contraste baixo sobre o branco, por isso não serve para texto.
-- **Vermelho Erro** (`destructive`): texto de erro e borda de campo inválido.
+- **Tinta** (`foreground`): texto, cabeçalho, estações concluídas, trecho percorrido (também no histórico) e contorno tracejado da marca de revisão.
+- **Cinza Texto** (`muted-foreground`): valores preenchidos, instruções, dados secundários da lista e do detalhe, prioridade baixa, controles inativos, estações adiante e fundo do botão ocupado.
+- **Cinza Contorno** (`borda-campo`): borda dos campos, seletores e botões secundários.
+- **Cinza Trilho** (`trilho`): trecho e estações ainda não alcançados; divisórias de 2px da lista e do formulário de edição; borda do painel, das prioridades média e baixa e dos botões inativos. Contraste baixo sobre o branco, por isso não serve para texto.
+- **Vermelho Erro** (`destructive`): texto de erro, borda de campo inválido e as prioridades Urgente (fundo cheio) e Alta (contorno e texto).
 
 ### Named Rules
-**A Regra da Cor com Dono.** Uma cor de linha identifica um departamento. Não é reaproveitada como decoração, prioridade ou status.
+**A Regra da Cor com Dono.** Uma cor de linha identifica um departamento. Não é reaproveitada como decoração, prioridade ou status. A faixa sob o cabeçalho, que mostra o conjunto das linhas, é o único uso sem um departamento específico.
 
 **A Regra do Texto Grande na Placa.** Texto branco sobre cor de linha só em tamanho grande e negrito (a partir de 20px em peso 700). Laranja e verde não atingem 4,5:1 com branco; texto pequeno não vai sobre eles.
+
+**A Regra do Vermelho que Pede Ação.** O Vermelho Erro diz o que falhou ou o que é urgente. Na prioridade, só Urgente e Alta o usam, e a solicitação resolvida perde a cor: o selo mantém a palavra no estilo neutro da prioridade Baixa.
 
 **A Regra do Nome Escrito.** O departamento sempre aparece por extenso. A cor reforça, nunca substitui o nome.
 
@@ -182,65 +284,120 @@ A cor é escolhida pelo slug do departamento em `lib/departamentos.ts`. No chat,
 
 ### Hierarchy
 - **Display** (800, 1.875rem, 1.25): nome do departamento na placa de chegada.
-- **Headline** (800, 1.65rem, 1.25): título no cabeçalho escuro, com quebra equilibrada.
-- **Title** (800, 1.25rem, 1.25): nome de cada estação. Na placa, o rótulo da estação usa peso 700.
-- **Body** (400, 1rem, 1.5): instruções, valores e avisos de andamento. A resposta final usa entrelinha 1.625.
+- **Headline** (800, 1.65rem, 1.25): título no cabeçalho escuro, com quebra equilibrada. Na equipe, abaixo de 640px, cai para 1.5rem.
+- **Detail title** (800, 1.5rem, 1.25): assunto no painel de detalhe.
+- **Title** (800, 1.25rem, 1.25): nome de cada estação, resumo acima da lista ("abertas · urgentes") e número de cada contador. Na placa, o rótulo da estação usa peso 700.
+- **Body** (400, 1rem, 1.5): instruções, valores, avisos de andamento, seletores e o texto do detalhe. A resposta final do chat usa entrelinha 1.625. Assunto na lista e títulos de seção do detalhe usam o corpo em peso 800.
 - **Input** (400, 1.125rem): texto digitado; o campo de várias linhas usa entrelinha 1.375.
 - **Action** (800, 1.125rem): rótulo do botão principal.
-- **Label** (700, 1rem): rótulo de campo, link de edição e mensagem de erro.
-- **Caption** (400, 0.875rem): nome do produto no cabeçalho e contador de caracteres.
+- **Label** (700, 1rem): rótulo de campo, links, botão secundário e mensagem de erro.
+- **Label small** (700, 0.875rem): rótulo de seletor, status na lista, marca de revisão e prioridade (800 em Urgente e Alta).
+- **Caption** (400, 0.875rem): nome do produto no cabeçalho, contador de caracteres, solicitante, protocolo e data na lista, data de recebimento, rótulo dos contadores e prioridade Baixa.
 
-O protocolo é um caso próprio: peso 800, `clamp(1rem, 5.6vw, 1.5rem)`, algarismos tabulares e seleção com um toque.
+O protocolo no chat é um caso próprio: peso 800, `clamp(0.9375rem, 4.85vw, 1.5rem)`, algarismos tabulares e seleção com um toque. Na equipe segue o texto ao redor: Caption na lista, 700 no detalhe.
 
 ### Named Rules
 **A Regra do Peso.** A hierarquia vem de 400, 700 e 800 e do tamanho. Caixa normal em todo o texto.
 
 **A Regra dos Algarismos Alinhados.** Protocolos e contagens que mudam usam algarismos tabulares.
 
+**A Regra do Respiro no Separador.** Dados na mesma linha se separam pelo "·" de `lib/texto.ts` (`SEPARADOR`), com espaço extra dos dois lados, mais largo à direita, porque o ponto da Overpass é desenhado encostado nesse lado. Não se digita " · " à mão.
+
 ## Layout
 
-Uma coluna central de no máximo 576px (`max-w-xl`), com margem lateral de 20px. O cabeçalho e a faixa de cores ocupam a largura toda; o conteúdo deles e o da página seguem a mesma coluna. O `main` tem 32px no topo e 48px na base.
+Cada área tem uma coluna central com margem lateral de 20px; o cabeçalho e a faixa de cores ocupam a largura toda, e o conteúdo do cabeçalho segue a largura da página: 576px no chat (`max-w-xl`), 448px no login (`max-w-md`) e 1152px na área da equipe (`max-w-6xl`).
 
-O conteúdo do chat se organiza sobre a linha: uma calha de 56px à esquerda guarda traço e estações, e o texto começa sempre no mesmo alinhamento. Estações se separam por 28px; o trecho antes do departamento alcançado se alonga para 80px. Dentro de um formulário, os blocos se separam por 12px (8px na mensagem) e o rótulo fica 6px acima do campo.
+### Chat e login
+O `main` tem 32px no topo e 48px na base. O conteúdo do chat se organiza sobre a linha: uma calha de 56px à esquerda guarda traço e estações, e o texto começa sempre no mesmo alinhamento. Estações se separam por 28px; o trecho antes do departamento alcançado se alonga para 80px. Dentro de um formulário do chat, os blocos se separam por 12px (8px na mensagem) e o rótulo fica 6px acima do campo. No login, os blocos se separam por 20px. O chat usa a mesma composição no celular e no computador; só o protocolo escala com a largura da tela.
 
-Celular e computador usam a mesma composição, sem pontos de quebra. Só o protocolo escala com a largura da tela. Textos longos quebram dentro da coluna e preservam as quebras de linha digitadas.
+### Área da equipe
+O `main` tem 24px no topo e 48px na base. A página de solicitações empilha, com 24px entre blocos: resumo e link para os indicadores, filtros, lista, paginação e "Atualizar" (os dois últimos centrados).
 
-A largura de 576px é a do chat. O dashboard, de uso no computador, precisará definir a própria grade.
+- **A partir de 1024px (`lg`):** com uma solicitação aberta, a grade passa a lista fluida mais painel de 26rem, com 24px de intervalo, alinhados pelo topo. O painel fica fixo a 16px do topo e rola por dentro.
+- **Abaixo de 1024px:** o detalhe ocupa o lugar da lista, em tela cheia, sem borda, com "Voltar à lista".
+- **A partir de 768px (`md`):** a linha da lista tem quatro colunas (prioridade 7.5rem, assunto fluido, departamento 14rem, situação 9rem). Com o painel aberto, vira duas (5.5rem e fluida), com departamento e situação numa linha sob o assunto. Abaixo de 768px tudo se empilha.
+- **A partir de 640px (`sm`):** o cabeçalho ganha mais altura e os filtros assumem a largura natural; abaixo disso eles dividem a linha (mínimo de 160px cada) e a contagem de páginas sobe para uma linha própria, sobre "Anterior" e "Próxima".
+
+Ao abrir o painel, o item escolhido continua à vista; ao fechar, o foco volta a ele. Textos longos quebram dentro da coluna, e mensagens preservam as quebras digitadas.
+
+`/indicadores` tem hoje uma única coluna centrada, com 32px entre blocos. É provisória.
 
 ## Elevation & Depth
 
-O sistema é plano. Não há sombras de elevação nem camadas flutuantes. A separação vem de blocos de cor chapada (cabeçalho, faixa, placa), de espaço e da própria linha. O único efeito em anel é o halo de 6px em Azul Névoa na estação atual, marcador de posição e não de profundidade.
+O sistema é plano. Não há sombras de elevação nem camadas flutuantes. A separação vem de blocos de cor chapada (cabeçalho, faixa, placa), de espaço, de divisórias e bordas de 2px e da própria linha. O painel de detalhe fixo se distingue só pela borda. Os anéis são marcadores e não profundidade: o halo de 6px em Azul Névoa na estação atual e o anel branco de 2px nos pontos de departamento sobre o cabeçalho.
 
 ### Named Rules
 **A Regra da Sinalização Plana.** Destaque se faz com cor chapada, peso e tamanho, não com sombra, degradê ou desfoque.
 
 ## Shapes
 
-Três formas. **Círculos** para estações: 34px com borda de 8px; no terminal, anel branco de 40px com borda de 12px. **Cantos levemente arredondados** para controles: 6px em botões e campos, 4px no contorno dos links de ação. **Cantos retos** para sinalização: cabeçalho, faixa de cinco cores (10px de altura, partes iguais) e placa do departamento.
+Três formas. **Círculos** para estações e departamentos: 34px com borda de 8px no chat; no terminal, anel branco de 40px com borda de 12px; no histórico, 20px com borda de 5px; ponto cheio de 12px junto do nome do departamento. **Cantos levemente arredondados**: 6px em botões, campos, seletores e no painel lateral; 4px em selos de prioridade, marca de revisão e no contorno de foco dos links. **Cantos retos** para sinalização: cabeçalho, faixa de cinco cores (10px de altura, partes iguais), placa do departamento e linhas da lista.
 
-A linha tem 8px de largura, centrada nas estações. Campos têm borda de 2px.
+A linha tem 8px de largura, centrada nas estações, no chat e no histórico. Bordas e divisórias têm 2px. O tracejado é reservado à marca de revisão.
 
 ## Components
 
-Controles grandes, firmes e legíveis, feitos para o polegar.
+Controles firmes e legíveis: grandes no chat, feitos para o polegar; compactos na equipe, sem descer de 44px nos botões e seletores.
 
 ### Buttons
-- **Shape:** cantos suaves (6px), largura total da coluna, altura mínima de 52px.
+- **Shape:** cantos suaves (6px), largura total da coluna ou do painel, altura mínima de 52px.
 - **Primary:** Azul de Ação com texto branco extrabold de 1.125rem, 12px por 20px.
 - **Hover / Focus:** fundo passa a Azul Profundo com transição de cor; foco visível com contorno de 3px em Azul de Ação, afastado 3px.
-- **Busy:** usa `aria-disabled`, fundo Cinza Texto e cursor de espera, sem perder o foco do teclado. O rótulo diz o estado ("Enviando…", "Aguarde 3 s").
+- **Busy:** usa `aria-disabled`, fundo cheio em Cinza Texto e cursor de espera, sem perder o foco do teclado. O rótulo diz o estado ("Enviando…", "Salvando…", "Aguarde 3 s").
+- **Inactive:** quando não há o que fazer (nada a salvar), fundo branco, borda de 2px em Cinza Trilho, texto em Cinza Texto e cursor comum. O cinza cheio fica reservado à espera.
+- **Secondary:** fundo branco, borda de 2px em Cinza Contorno, texto em Label, altura mínima de 44px, 16px nas laterais, largura do conteúdo. Hover leva borda e texto ao Azul de Ação; foco com contorno de 3px afastado 2px. Inativo ou ocupado: borda em Cinza Trilho e texto em Cinza Texto, com `aria-disabled`. Usado em "Fechar", "Voltar à lista", "Limpar filtros", paginação, "Atualizar" e "Tentar novamente".
+- **Sair:** sobre o cabeçalho escuro, borda de 2px branca e texto branco, 44px de altura; hover inverte para fundo branco e texto em Tinta; foco com contorno branco.
+- **Ícone:** quadrado de 44px, sem borda, ícone de 20px com traço 2.5 em Azul de Ação, fundo Azul Névoa no hover. Tem `aria-label` e dica ao passar o mouse. Hoje só em "Copiar protocolo": a prancheta vira um visto depois de copiar, e o resultado é dito em texto abaixo.
 
-### Links de ação
-- Botões com aparência de link: Azul de Ação, negrito, sublinhado afastado 4px, área de toque ampliada por padding vertical de 10px. Hover em Azul Profundo e foco com contorno de 3px. Usados em "Editar" (à direita do nome da estação) e "Nova solicitação".
+### Links
+- Azul de Ação, negrito, sublinhado afastado 4px, hover em Azul Profundo e foco com contorno de 3px.
+- **De ação (chat):** botões com aparência de link, área de toque ampliada por padding vertical de 10px. Usados em "Editar" (à direita do nome da estação) e "Nova solicitação".
+- **De texto (equipe):** padding vertical de 4px. Navegam entre solicitações e indicadores e abrem os contatos (e-mail, "Ligar", "WhatsApp"). O e-mail, se precisar, quebra depois da arroba.
 
 ### Inputs / Fields
 - **Style:** fundo branco, borda de 2px em Cinza Contorno, cantos de 6px, texto de 1.125rem, rótulo visível em negrito acima.
 - **Focus:** borda Azul de Ação e contorno de 3px em Azul Névoa.
 - **Error:** borda Vermelho Erro e mensagem em negrito vermelho abaixo, ligada ao campo e anunciada como alerta.
-- **Multiline:** cinco linhas, redimensionável na vertical, com contador à direita.
+- **Multiline:** começa com 144px de altura mínima, cresce com o texto onde o navegador suporta `field-sizing`, até 60% da altura da tela, e pode ser redimensionado na vertical. Contador à direita.
+
+### Seletores
+- Select nativo com rótulo em Label small, 4px acima. Fundo branco, borda de 2px em Cinza Contorno, cantos de 6px, 44px de altura mínima, 10px nas laterais; foco igual ao dos campos.
+- **Filtros:** Departamento, Prioridade e Status em linha, quebrando quando falta espaço, com 12px entre eles; a primeira opção é "Todos" ou "Todas". "Limpar filtros" só aparece com algum filtro ativo. O filtro de departamento some para quem não tem o que filtrar.
+- **Edição:** Status, Prioridade e Departamento empilhados na largura do painel.
 
 ### Cabeçalho
-- Barra em Tinta com título branco em Headline e o nome do produto abaixo, em Caption a 80% de opacidade, seguida da faixa de cinco cores, que é decorativa. Não há navegação construída.
+Um só componente (`Cabecalho`) para todas as páginas: barra em Tinta, título branco em Headline, nome do produto abaixo em Caption a 80% de opacidade e, em seguida, a faixa de cinco cores.
+- **Chat e login:** alinhado à esquerda, 20px de respiro vertical.
+- **Equipe:** centrado, com "Sair" no canto superior direito (a 20px) e, abaixo do título, o nome do atendente em 800 e seus departamentos com ponto colorido (ou "Todos os departamentos"). No celular fica compacto: 12px de respiro vertical, título em 1.5rem, "Sair" a 12px do canto com laterais de 12px e identificação mais próxima do título.
+
+### Navegação
+Não há barra de navegação nem menu. A passagem entre solicitações e indicadores é um link de texto na própria página ("Ver indicadores", à direita do resumo; "Ver solicitações", centrado). A paginação fica centrada sob a lista: "Anterior", "Página N de M" e "Próxima", só quando há mais de uma página.
+
+### Lista de solicitações
+Linhas planas separadas por divisórias de 2px em Cinza Trilho, também no topo e na base, com 12px de padding.
+- **Conteúdo:** selo de prioridade; assunto em 800 com solicitante e protocolo em Caption; departamento com ponto de 12px e nome; status em Label small e data em Cinza Texto.
+- **Clique:** a linha inteira é clicável porque o link do assunto se estende sobre ela. No hover, a linha recebe Azul Névoa a 40% e o assunto fica azul e sublinhado; o foco de 3px contorna o assunto.
+- **Aberta:** fundo Azul Névoa cheio e `aria-current`.
+- **Forma compacta:** com o painel aberto, departamento e situação (status e data lado a lado) dividem uma linha sob o assunto.
+
+### Prioridade e status
+Selo de 4px de canto, 2px por 8px, Label small, sempre com a palavra.
+- **Urgente:** fundo Vermelho Erro, texto branco em 800.
+- **Alta:** borda de 2px e texto em Vermelho Erro, 800.
+- **Média:** borda de 2px em Cinza Trilho, 700.
+- **Baixa:** borda de 2px em Cinza Trilho, 400, texto em Cinza Texto.
+- **Resolvida:** qualquer prioridade usa o estilo de Baixa, mantendo a palavra.
+
+O status (Aberta, Em andamento, Resolvida) é só texto, sem cor nem selo.
+
+### Marca "Revisar classificação"
+Aparece sob o solicitante quando a classificação veio da contingência: contorno tracejado de 2px em Tinta, cantos de 4px, texto em Label small com triângulo de alerta de 16px (SVG, traço 2.5). Sem cor, para não competir com a prioridade nem com o departamento.
+
+### Painel de detalhe
+- **Moldura:** a partir de 1024px, borda de 2px em Cinza Trilho, cantos de 6px, 20px de padding; abaixo, sem moldura. Começa pelo botão secundário de fechar ou voltar.
+- **Ordem:** assunto em Detail title (recebe o foco), protocolo em 700, nome e data; mensagem; contatos; formulário de edição entre divisórias de 2px; resposta ao cliente, sugestão da IA, detalhes técnicos (só administrador) e histórico. Blocos a 24px.
+- **Seções:** título em 800 no tamanho do corpo, 6px acima do conteúdo; pares termo e valor em duas colunas, termo em Cinza Texto.
+- **Salvar e transferir:** o botão principal fica inativo sem mudanças, vira "Transferir" quando o atendente vai perder a solicitação de vista, com o aviso em negrito antes dele, e confirma com "Alterações salvas." Depois de uma transferência, a explicação aparece em negrito no topo da lista e recebe o foco.
 
 ### Linha e estações
 O componente de assinatura. Uma lista ordenada em que cada item tem um nome, uma estação e o trecho até a próxima.
@@ -248,29 +405,41 @@ O componente de assinatura. Uma lista ordenada em que cada item tem um nome, uma
 - **Atual:** miolo branco, borda Azul de Ação e halo Azul Névoa; é a única que abre conteúdo interativo e leva `aria-current="step"`.
 - **Adiante:** borda e trecho em Cinza Trilho, nome em Cinza Texto.
 
+### Histórico como linha
+O histórico de alterações é um trecho menor da mesma linha: estações de 20px com borda de 5px e miolo branco, ligadas por traço de 8px em Tinta, com calha de 36px e 16px entre registros. A borda da estação toma a cor do departamento de destino quando o registro é uma transferência; nos demais fica em Tinta. Cada registro traz autor e data em negrito e as mudanças como "Campo: anterior → novo".
+
+### Contadores
+Pares de rótulo (Caption em Cinza Texto) e número (Title, algarismos tabulares), sem caixa, centrados e agrupados: total, status, prioridade e triagem manual, com 32px entre grupos e 20px dentro deles. Hoje só em `/indicadores`.
+
 ### Placa do departamento
 A estação final alcançada vira uma faixa reta na cor do departamento, que avança 76px para a esquerda e 20px para a direita sobre a coluna, com anel branco sobre o ponto da linha, nome do departamento em Display e o rótulo da estação abaixo, ambos brancos. O contorno de foco dentro dela é branco. Protocolo, resposta e próxima ação ficam abaixo, sobre o branco.
 
 **Movimento de chegada:** o trecho final se preenche de cima para baixo na cor do departamento (600ms, `cubic-bezier(0.16, 1, 0.3, 1)`). Com movimento reduzido, aparece pronto.
 
 ### Avisos
-Texto, sem caixa nem ícone. Erro em negrito vermelho com `role="alert"`; andamento em Cinza Texto numa região `role="status"` sempre montada.
+Texto, sem caixa nem ícone. Erro em negrito vermelho com `role="alert"`; andamento, carregamento e lista vazia em Cinza Texto; confirmações da equipe em negrito. Mudanças são anunciadas por regiões `role="status"`. Quando a atualização falha e há dados anteriores, eles permanecem na tela com o aviso; quando não há, o aviso vem com "Tentar novamente".
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** obter a cor do departamento pelo slug em `lib/departamentos.ts` e usar a Tinta para os desconhecidos.
 - **Do** escrever o nome do departamento junto de qualquer marca na cor dele.
-- **Do** usar o Azul de Ação para o que é acionável, em foco ou atual.
+- **Do** usar o Azul de Ação para ações principais, links, hover, foco e o que é atual.
 - **Do** manter foco visível de 3px em todo controle e atender WCAG 2.1 AA.
 - **Do** dizer o estado em texto (enviando, demora, espera, erro), além de mudar a cor.
 - **Do** manter a linha com 8px e as estações circulares quando representar o percurso de uma solicitação.
 - **Do** manter nome do produto e cores nos arquivos centrais, fáceis de trocar.
+- **Do** escrever a prioridade e o status por extenso; peso e cor só ajudam a achar o urgente.
+- **Do** distinguir botão inativo (contorno claro) de ocupado (cinza cheio) no botão principal.
+- **Do** separar dados em linha com o `SEPARADOR` de `lib/texto.ts`.
+- **Do** manter botões e seletores da equipe com pelo menos 44px de altura.
 
 ### Don't:
 - **Don't** usar cores de linha para prioridade, status ou enfeite.
+- **Don't** manter o destaque vermelho de prioridade numa solicitação resolvida.
+- **Don't** usar o Vermelho Erro em prioridade Média ou Baixa, nem em status.
 - **Don't** colocar texto pequeno em branco sobre as cores de linha.
-- **Don't** usar Cinza Trilho em texto ou na borda de campos.
+- **Don't** usar Cinza Trilho em texto ou na borda de campos e controles ativos.
 - **Don't** adicionar sombras de elevação, degradês ou desfoque.
 - **Don't** usar tom infantil ou festivo, nem animações que atrasem a tarefa.
 - **Don't** inventar logo, métricas, depoimentos ou promessa de prazo.
