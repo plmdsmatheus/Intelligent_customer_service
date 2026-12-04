@@ -56,6 +56,12 @@ export type Resumo = {
   por_status: Partial<Record<Status, number>>
   por_prioridade: Partial<Record<Prioridade, number>>
   urgentes_pendentes: number
+  por_departamento: {
+    departamento: Departamento
+    total: number
+    abertas: number
+    em_andamento: number
+  }[]
 }
 
 /** Com um departamento só não há o que filtrar; o admin sempre pode. */

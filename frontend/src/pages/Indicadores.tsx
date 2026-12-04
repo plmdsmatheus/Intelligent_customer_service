@@ -4,6 +4,7 @@ import { AreaDaEquipe, useAtendente } from "@/components/AreaDaEquipe"
 import { Aviso } from "@/components/chat/controles"
 import { Contadores } from "@/components/dashboard/Contadores"
 import { BOTAO_SECUNDARIO } from "@/components/dashboard/estilos"
+import { Pendencias } from "@/components/dashboard/Pendencias"
 import { useResumo } from "@/lib/consultas"
 import { cn } from "@/lib/utils"
 
@@ -23,6 +24,7 @@ export function Indicadores() {
             <>
               {resumo.error && <Aviso>Não foi possível atualizar. Mostrando os últimos dados.</Aviso>}
               <Contadores resumo={resumo.data} />
+              <Pendencias resumo={resumo.data} />
             </>
           ) : resumo.error ? (
             <div className="space-y-3">

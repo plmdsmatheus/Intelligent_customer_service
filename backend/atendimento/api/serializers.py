@@ -112,9 +112,17 @@ class UsuarioSerializer(serializers.Serializer):
     departamentos = DepartamentoSerializer(many=True)
 
 
+class ResumoDepartamentoSerializer(serializers.Serializer):
+    departamento = DepartamentoSerializer()
+    total = serializers.IntegerField()
+    abertas = serializers.IntegerField()
+    em_andamento = serializers.IntegerField()
+
+
 class ResumoSerializer(serializers.Serializer):
     total = serializers.IntegerField()
     contingencia = serializers.IntegerField()
     por_status = serializers.DictField(child=serializers.IntegerField())
     por_prioridade = serializers.DictField(child=serializers.IntegerField())
     urgentes_pendentes = serializers.IntegerField()
+    por_departamento = ResumoDepartamentoSerializer(many=True)

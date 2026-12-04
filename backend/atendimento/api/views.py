@@ -1,4 +1,4 @@
-from django.db.models import Case, Count, When
+from django.db.models import Case, Count, F, Q, When
 from django.http import Http404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -120,6 +120,33 @@ class SolicitacaoView(GenericAPIView):
         return Response(self.get_serializer(solicitacao).data)
 
 
+def por_departamento(consulta):
+    """Quem tem mais pendências vem primeiro; o resolvido só entra no total."""
+    linhas = (
+        consulta.order_by()
+        .values("departamento_id", "departamento__nome", "departamento__slug")
+        .annotate(
+            total=Count("id"),
+            abertas=Count("id", filter=Q(status=Solicitacao.Status.ABERTA)),
+            em_andamento=Count("id", filter=Q(status=Solicitacao.Status.EM_ANDAMENTO)),
+        )
+        .order_by((F("abertas") + F("em_andamento")).desc(), "departamento__nome")
+    )
+    return [
+        {
+            "departamento": {
+                "id": linha["departamento_id"],
+                "nome": linha["departamento__nome"],
+                "slug": linha["departamento__slug"],
+            },
+            "total": linha["total"],
+            "abertas": linha["abertas"],
+            "em_andamento": linha["em_andamento"],
+        }
+        for linha in linhas
+    ]
+
+
 class ResumoView(APIView):
     @extend_schema(parameters=FILTROS, responses=ResumoSerializer, summary="Contadores")
     def get(self, request):
@@ -141,6 +168,7 @@ class ResumoView(APIView):
                 "urgentes_pendentes": consulta.filter(prioridade=Solicitacao.Prioridade.URGENTE)
                 .exclude(status=Solicitacao.Status.RESOLVIDA)
                 .count(),
+                "por_departamento": por_departamento(consulta),
             }
         )
 
