@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRightLeft, Bot, Calendar, Hash, History, Mail, Phone, Reply, RotateCcw, Save, User, Wrench, X, type LucideIcon } from "lucide-react"
+import { ArrowLeft, ArrowRightLeft, Bot, Calendar, Check, Hash, History, Mail, Phone, Reply, RotateCcw, Save, TriangleAlert, User, Wrench, X, type LucideIcon } from "lucide-react"
 import { useCallback, useId, useState, type FormEvent, type ReactNode } from "react"
 import { Aviso, Botao } from "@/components/chat/controles"
 import { BOTAO_DE_ICONE, Dica } from "@/components/Dica"
@@ -140,6 +140,8 @@ function Conteudo({ item, usuario, ...painel }: Painel & { item: Detalhada }) {
         )}
       </div>
 
+      {item.revisar && <Revisao id={item.id} {...painel} />}
+
       <Edicao item={item} usuario={usuario} {...painel} />
 
       {resposta && (
@@ -223,10 +225,35 @@ const CAMPOS: Record<string, [string, Record<string, string>?]> = {
 }
 
 function descrever(campo: string, de: string, para: string, nomeDe: (slug: string) => string) {
+  if (campo === "revisar") return "Classificação confirmada"
   const [rotulo, valores] = CAMPOS[campo] ?? [campo]
   const texto = (valor: string) =>
     campo === "departamento" ? nomeDe(valor) : (valores?.[valor] ?? valor)
   return `${rotulo}: ${texto(de)} → ${texto(para)}`
+}
+
+function Revisao({ id, envio, salvar }: Pick<Painel, "envio" | "salvar"> & { id: number }) {
+  return (
+    <div className="space-y-3 rounded-md border-2 border-dashed border-foreground p-4">
+      <p className="flex items-center gap-2 font-extrabold">
+        <TriangleAlert aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.5} />
+        Revisar classificação
+      </p>
+      <p>
+        A mensagem tenta ditar a própria classificação, então a prioridade ficou em no máximo
+        média. Corrija abaixo ou confirme se estiver certa.
+      </p>
+      <button
+        type="button"
+        className={BOTAO_SECUNDARIO}
+        aria-disabled={envio.isPending}
+        onClick={() => salvar({ id, mudancas: { revisar: false } })}
+      >
+        <Check aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.5} />
+        Confirmar classificação
+      </button>
+    </div>
+  )
 }
 
 function Edicao({ item, usuario, departamentos, envio, salvar }: Painel & { item: Detalhada }) {

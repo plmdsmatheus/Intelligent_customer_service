@@ -21,11 +21,18 @@ def solicitacoes_visiveis(usuario):
 
 @transaction.atomic
 def alterar(solicitacao_id, usuario, mudancas):
-    """Aplica status, departamento e prioridade, registrando o histórico no JSON.
+    """Aplica status, departamento, prioridade e a confirmação, registrando o histórico no JSON.
 
     Levanta Solicitacao.DoesNotExist se o usuário não enxerga a solicitação.
     """
     solicitacao = solicitacoes_visiveis(usuario).select_for_update().get(pk=solicitacao_id)
+    # Corrigir a classificação já é tê-la revisado
+    corrigiu = any(
+        campo in mudancas and getattr(solicitacao, campo) != mudancas[campo]
+        for campo in ("departamento", "prioridade")
+    )
+    if corrigiu:
+        mudancas = {**mudancas, "revisar": False}
     alteracoes = {}
 
     for campo, novo in mudancas.items():
@@ -39,7 +46,7 @@ def alterar(solicitacao_id, usuario, mudancas):
         return solicitacao
 
     # Corrigir a classificação a torna manual; andamento (status) não
-    if {"departamento", "prioridade"} & alteracoes.keys():
+    if corrigiu:
         solicitacao.origem = Solicitacao.Origem.MANUAL
 
     solicitacao.dados.setdefault("historico", []).append(

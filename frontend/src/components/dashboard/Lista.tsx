@@ -82,7 +82,7 @@ export function Lista({ itens, aberta, enderecoDe }: Props) {
                     {item.protocolo}
                   </span>
                 </p>
-                {item.origem === "contingencia" && (
+                {(item.origem === "contingencia" || item.revisar) && (
                   <p className="mt-1 inline-flex items-center gap-1.5 rounded border-2 border-dashed border-foreground px-2 py-0.5 text-sm font-bold">
                     <TriangleAlert aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.5} />
                     Revisar classificação

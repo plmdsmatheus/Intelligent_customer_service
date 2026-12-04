@@ -85,6 +85,7 @@ class Solicitacao(models.Model):
     origem = models.CharField(
         "origem da classificação", max_length=15, choices=Origem, default=Origem.IA
     )
+    revisar = models.BooleanField("revisar classificação", default=False)
     dados = models.JSONField(default=dict, blank=True)
 
     criado_em = models.DateTimeField(auto_now_add=True)

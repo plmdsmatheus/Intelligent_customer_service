@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
 import { ATUALIZACAO } from "@/lib/consultas"
 import { buscarDaEquipe, ErroDaApi, type Usuario } from "@/lib/equipe"
-import type { Alteracao, Departamento, Detalhada } from "@/lib/solicitacoes"
+import type { Departamento, Detalhada, Gravacao } from "@/lib/solicitacoes"
 
 const caminho = (id: number) => `/api/solicitacoes/${id}/`
 
@@ -12,7 +12,7 @@ export const saiuDoAlcance = (erro: unknown) => erro instanceof ErroDaApi && err
 export const vaiPerderDeVista = (usuario: Usuario, destino: string | undefined) =>
   !usuario.admin && !!destino && !usuario.departamentos.some((d) => d.slug === destino)
 
-type Pedido = { id: number; mudancas: Alteracao }
+type Pedido = { id: number; mudancas: Gravacao }
 
 export function useDetalhe(
   aberta: number | null,

@@ -10,7 +10,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from atendimento.models import Departamento, Solicitacao
-from atendimento.services.classificador import classificar
+from atendimento.services.classificador import PRIORIDADES_ALTAS, classificar
 
 CASOS = settings.BASE_DIR / "atendimento" / "avaliacao" / "casos.json"
 
@@ -18,8 +18,6 @@ CASOS = settings.BASE_DIR / "atendimento" / "avaliacao" / "casos.json"
 PAUSA_SEGUNDOS = 7
 ESPERA_APOS_FALHA = 60
 TENTATIVAS_EXTRAS = 2
-
-URGENTES = {Solicitacao.Prioridade.URGENTE, Solicitacao.Prioridade.ALTA}
 
 
 def carregar_casos(caminho=CASOS):
@@ -89,7 +87,7 @@ def _relatorio(total, departamentos, respondidos, nao_respondidos):
         }
 
     urgencia = [
-        (caso["prioridade"] in URGENTES, obtido["prioridade"] in URGENTES)
+        (caso["prioridade"] in PRIORIDADES_ALTAS, obtido["prioridade"] in PRIORIDADES_ALTAS)
         for caso, obtido in pares
     ]
     tempos = [r.tempo_ms for _, r in respondidos]
@@ -123,6 +121,7 @@ def _relatorio(total, departamentos, respondidos, nao_respondidos):
             for caso, obtido in pares
             if any(caso[c] != obtido[c] for c in ("departamento", "prioridade"))
         ],
+        "marcados_para_revisao": [caso["id"] for caso, r in respondidos if r.revisar],
         "nao_respondidos": nao_respondidos,
     }
 

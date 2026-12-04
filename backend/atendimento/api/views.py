@@ -107,7 +107,7 @@ class SolicitacaoView(GenericAPIView):
         return Response(self.get_serializer(self.get_object()).data)
 
     @extend_schema(
-        request=AlteracaoSerializer, summary="Altera status, departamento ou prioridade"
+        request=AlteracaoSerializer, summary="Altera status, departamento ou prioridade, ou confirma a classificação"
     )
     def patch(self, request, pk):
         entrada = AlteracaoSerializer(data=request.data, partial=True)

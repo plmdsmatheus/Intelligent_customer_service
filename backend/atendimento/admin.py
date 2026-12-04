@@ -41,9 +41,10 @@ class SolicitacaoAdmin(admin.ModelAdmin):
         "prioridade",
         "status",
         "origem",
+        "revisar",
         "criado_em",
     ]
-    list_filter = ["departamento", "prioridade", "status", "origem"]
+    list_filter = ["departamento", "prioridade", "status", "origem", "revisar"]
     list_select_related = ["departamento"]
     search_fields = ["protocolo", "nome", "email", "telefone"]
     date_hierarchy = "criado_em"
@@ -57,6 +58,7 @@ class SolicitacaoAdmin(admin.ModelAdmin):
         "mensagem",
         "assunto",
         "origem",
+        "revisar",
         "criado_em",
         "atualizado_em",
         "dados_formatados",

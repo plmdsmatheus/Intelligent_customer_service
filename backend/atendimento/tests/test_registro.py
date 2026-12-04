@@ -117,6 +117,7 @@ class TestDadosEmJson:
             "assunto": "Cobrança duplicada",
             "prioridade": "alta",
             "origem": "ia",
+            "revisar": False,
             "modelo": settings.GROQ_MODEL,
             "resposta_ia": resposta(),
             "erro": None,

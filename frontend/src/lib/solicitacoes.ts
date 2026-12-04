@@ -17,6 +17,8 @@ export type Solicitacao = {
   prioridade: Prioridade
   status: Status
   origem: "ia" | "contingencia" | "manual"
+  /** A mensagem tentou ditar a classificação e alguém precisa conferir. */
+  revisar: boolean
   criado_em: string
 }
 
@@ -43,6 +45,9 @@ export type Detalhada = Solicitacao & {
 }
 
 export type Alteracao = Partial<{ status: string; prioridade: string; departamento: string }>
+
+/** O que o PATCH aceita: as edições ou a confirmação da classificação. */
+export type Gravacao = Alteracao & { revisar?: false }
 
 /** Número com o código do Brasil; o cliente não atende fora do país. */
 export const telefoneInternacional = (digitos: string) =>

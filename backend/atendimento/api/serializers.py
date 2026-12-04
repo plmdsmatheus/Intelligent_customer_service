@@ -64,6 +64,7 @@ class SolicitacaoResumidaSerializer(serializers.ModelSerializer):
             "prioridade",
             "status",
             "origem",
+            "revisar",
             "criado_em",
             "atualizado_em",
         ]
@@ -103,6 +104,12 @@ class AlteracaoSerializer(serializers.Serializer):
     )
     prioridade = serializers.ChoiceField(choices=Solicitacao.Prioridade.choices, required=False)
     status = serializers.ChoiceField(choices=Solicitacao.Status.choices, required=False)
+    revisar = serializers.BooleanField(required=False, help_text="false confirma a classificação")
+
+    def validate_revisar(self, valor):
+        if valor:
+            raise serializers.ValidationError("Só o sistema pede revisão.")
+        return valor
 
 
 class UsuarioSerializer(serializers.Serializer):

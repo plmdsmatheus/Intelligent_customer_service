@@ -55,6 +55,7 @@ def _concluir(solicitacao_id, resultado):
         "assunto": resultado.assunto,
         "prioridade": resultado.prioridade,
         "origem": resultado.origem,
+        "revisar": resultado.revisar,
     }
     # Correção feita pela equipe durante a chamada prevalece; a sugestão fica só no JSON
     if solicitacao.origem != Solicitacao.Origem.MANUAL:
@@ -70,7 +71,15 @@ def _concluir(solicitacao_id, resultado):
     _montar_resposta(solicitacao)
     # status fica de fora: a IA nunca o altera
     solicitacao.save(
-        update_fields=["departamento", "assunto", "prioridade", "origem", "dados", "atualizado_em"]
+        update_fields=[
+            "departamento",
+            "assunto",
+            "prioridade",
+            "origem",
+            "revisar",
+            "dados",
+            "atualizado_em",
+        ]
     )
     return solicitacao
 
@@ -90,6 +99,7 @@ def _gravar_em_contingencia(entrada):
             "assunto": ASSUNTO_CONTINGENCIA,
             "prioridade": Solicitacao.Prioridade.MEDIA,
             "origem": Solicitacao.Origem.CONTINGENCIA,
+            "revisar": False,
         }
         _aplicar(solicitacao, **contingencia)
         _anotar_classificacao(
@@ -112,11 +122,12 @@ def _gravar_em_contingencia(entrada):
                 raise
 
 
-def _aplicar(solicitacao, *, departamento, assunto, prioridade, origem):
+def _aplicar(solicitacao, *, departamento, assunto, prioridade, origem, revisar):
     solicitacao.departamento = departamento
     solicitacao.assunto = assunto
     solicitacao.prioridade = prioridade
     solicitacao.origem = origem
+    solicitacao.revisar = revisar
 
 
 def _anotar_classificacao(solicitacao, *, departamento, prioridade, origem, **detalhes):
