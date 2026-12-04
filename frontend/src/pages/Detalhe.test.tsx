@@ -113,7 +113,10 @@ beforeEach(() => {
       return json({ total: 2, contingencia: 0, urgentes_pendentes: 0, por_status: {}, por_prioridade: {} })
     }
     if (url.pathname === "/api/solicitacoes/") {
-      return json({ count: 2, results: [item(1, "Cobrança duplicada"), item(2, "Boleto vencido")] })
+      const results = [item(1, "Cobrança duplicada"), item(2, "Boleto vencido")].filter(
+        ({ id }) => guardadas[id].departamento.id !== OUVIDORIA.id,
+      )
+      return json({ count: results.length, results })
     }
     const id = Number(url.pathname.match(/^\/api\/solicitacoes\/(\d+)\/$/)?.[1])
     if (!id) return json({}, 404)
@@ -190,7 +193,7 @@ describe("abrir e fechar", () => {
     await abrirItem(usuario, "Boleto vencido")
     const dentro = within(await painel())
 
-    await usuario.click(dentro.getByRole("button", { name: "Voltar à lista" }))
+    await usuario.click(dentro.getByRole("button", { name: /Voltar à lista/ }))
 
     semPainel()
     expect(endereco()).toBe("/dashboard")
@@ -236,15 +239,23 @@ describe("conteúdo", () => {
     )
   })
 
+  it("o e-mail só quebra de linha depois da arroba", async () => {
+    const { dentro } = await noDetalhe()
+
+    const link = dentro.getByRole("link", { name: "compras@lojasouza.com.br" })
+    expect(link.innerHTML).toContain("compras@<wbr>lojasouza.com.br")
+  })
+
   it.each([
-    ["83999990000", "5583999990000"],
-    ["5583999990000", "5583999990000"],
-    ["5532220000", "555532220000"],
-  ])("telefone %s liga e abre o WhatsApp em +%s", async (guardado, completo) => {
+    ["83999990000", "5583999990000", "+55 83 99999-0000"],
+    ["5583999990000", "5583999990000", "+55 83 99999-0000"],
+    ["5532220000", "555532220000", "+55 55 3222-0000"],
+  ])("telefone %s liga em +%s e aparece como %s", async (guardado, completo, escrito) => {
     guardadas[1].telefone = guardado
     const { dentro } = await noDetalhe()
 
     expect(dentro.getByRole("link", { name: "Ligar" })).toHaveAttribute("href", `tel:+${completo}`)
+    expect(dentro.getByText(escrito)).toBeInTheDocument()
     const conversa = dentro.getByRole("link", { name: "WhatsApp" })
     expect(conversa).toHaveAttribute("href", `https://wa.me/${completo}`)
     expect(conversa).toHaveAttribute("target", "_blank")
@@ -359,6 +370,34 @@ describe("conteúdo", () => {
     expect(
       await dentro.findByText("Esta solicitação não está mais disponível para você."),
     ).toBeInTheDocument()
+  })
+})
+
+describe("histórico como linha de estações", () => {
+  const registro = (alteracoes: Record<string, { de: string; para: string }>) => ({
+    usuario: "bruno",
+    quando: "2026-12-03T12:30:00Z",
+    alteracoes,
+  })
+
+  it("cada registro é uma estação, ligada à seguinte", async () => {
+    guardadas[1].dados.historico = [
+      registro({ departamento: { de: "comercial", para: "financeiro" } }),
+      registro({ status: { de: "aberta", para: "em_andamento" } }),
+    ]
+    const { dentro } = await noDetalhe()
+
+    const [transferencia, andamento] = secao(dentro, "Histórico de alterações").getAllByRole(
+      "listitem",
+    )
+
+    expect(transferencia.querySelector("[data-estacao]")).toHaveAttribute("aria-hidden", "true")
+    expect(andamento.querySelector("[data-estacao]")).toBeInTheDocument()
+    expect(transferencia.querySelector("[data-trecho]")).toBeInTheDocument()
+    expect(andamento.querySelector("[data-trecho]")).not.toBeInTheDocument()
+    // A transferência leva a cor do departamento de destino
+    expect(transferencia).toHaveAttribute("data-departamento", "financeiro")
+    expect(andamento).not.toHaveAttribute("data-departamento")
   })
 })
 
@@ -495,6 +534,11 @@ describe("transferir", () => {
     semPainel()
     expect(endereco()).toBe("/dashboard")
     expect(JSON.parse(String(alteracoes()[0][1]?.body))).toEqual({ departamento: "ouvidoria" })
+    // O item sai da lista, e o foco continua na explicação
+    await vi.waitFor(() =>
+      expect(screen.queryByRole("link", { name: "Cobrança duplicada" })).not.toBeInTheDocument(),
+    )
+    expect(screen.getByText(/transferida para Ouvidoria/)).toHaveFocus()
   })
 
   it.each([
