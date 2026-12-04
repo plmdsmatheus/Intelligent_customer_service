@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T18:06:31+00:00",
+  "generatedAt": "2026-12-04T18:15:45+00:00",
   "title": "Design System: Atendimento Inteligente",
   "extensions": {
     "colorMeta": {
@@ -303,6 +303,21 @@
           "oklch(83.0% 0.069 150.1)",
           "oklch(95.0% 0.021 150.1)"
         ]
+      },
+      "superficie": {
+        "role": "neutral",
+        "displayName": "Cinza Superfície",
+        "canonical": "#f2f4f7",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 258.3)",
+          "oklch(26.0% 0.003 258.3)",
+          "oklch(37.0% 0.004 258.3)",
+          "oklch(48.0% 0.005 258.3)",
+          "oklch(59.0% 0.005 258.3)",
+          "oklch(71.0% 0.004 258.3)",
+          "oklch(83.0% 0.002 258.3)",
+          "oklch(95.0% 0.001 258.3)"
+        ]
       }
     },
     "typographyMeta": {
@@ -316,7 +331,7 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Nome de estação, resumo da lista e número dos contadores."
+        "purpose": "Nome de estação, resumo da lista, números dos contadores e das barras, títulos dos indicadores."
       },
       "body": {
         "displayName": "Body",
@@ -537,11 +552,19 @@
       "description": "Nova solicitação, Ver indicadores e contatos.",
       "html": "<button class=\"ds-sy\" aria-label=\"E-mail: ana@exemplo.com.br\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\"/></svg><span role=\"tooltip\">E-mail: ana@exemplo.com.br</span></button>",
       "css": ".ds-sy{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;position:relative;display:inline-grid;place-items:center;width:48px;height:48px;border:2px solid #667085;border-radius:6px;background:#fff;color:#101828;cursor:pointer}.ds-sy:hover{border-color:#1c64c8;color:#1c64c8}.ds-sy:focus-visible{outline:3px solid #1c64c8;outline-offset:2px}.ds-sy span{visibility:hidden;position:absolute;top:calc(100% + 6px);left:0;width:max-content;padding:4px 10px;border-radius:4px;background:#101828;color:#fff;font-size:.875rem;font-weight:700}.ds-sy:hover span,.ds-sy:focus span{visibility:visible}"
+    },
+    {
+      "name": "Barras de pendências",
+      "kind": "custom",
+      "refersTo": "pending-track",
+      "description": "Por departamento: abertas e em andamento, com quantidade e percentual.",
+      "html": "<div class=\"ds-pb\"><p><span><i></i>Financeiro</span><span><b>12</b><small>75%</small></span></p><div aria-hidden=\"true\"><span class=\"a\"></span><span class=\"e\"></span></div><small>9 abertas, 3 em andamento</small></div>",
+      "css": ".ds-pb{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;color:#101828}.ds-pb p{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 4px;font-weight:700}.ds-pb p span{display:flex;align-items:baseline;gap:8px}.ds-pb p i{width:12px;height:12px;border-radius:9999px;background:#0e7c8b}.ds-pb b{font-size:1.25rem;font-weight:800}.ds-pb small{font-size:.875rem;font-weight:400;color:#475467}.ds-pb p small{width:48px;text-align:right}.ds-pb div{display:flex;height:16px;margin-bottom:4px;background:#f2f4f7}.ds-pb .a{width:75%;background:#101828}.ds-pb .e{width:25%;background:#667085}"
     }
   ],
   "narrative": {
     "northStar": "Linhas de Atendimento",
-    "overview": "O sistema é um diagrama de linhas de transporte: fundo branco, tinta quase preta, um traço grosso, estações circulares e uma cor por departamento. A pergunta que o visual responde é sempre a mesma: onde a solicitação está, o que já passou e para qual departamento foi.\n\nA linguagem é de sinalização. Texto direto em Overpass com pesos altos, áreas de cor chapada, ícones de traço simples que ajudam a achar a informação, contraste forte e nenhum enfeite. A interface é calma e sem tom festivo: a cor intensa aparece quando indica uma ação, um erro ou um departamento.\n\nO cliente ainda não tem identidade visual. Nome do produto e cores são provisórios e ficam concentrados em poucos arquivos (`frontend/src/style.css`, `frontend/src/lib/departamentos.ts`, `frontend/src/lib/marca.ts`) para troca simples.\n\nO sistema cobre duas áreas. O chat do assinante (`/`) é uma coluna estreita, de controles grandes, que conduz uma solicitação por vez. A área da equipe (`/login`, `/dashboard`, `/indicadores`) usa a mesma paleta, tipografia, formas e codificação por departamento numa composição mais densa, para uso no computador durante o expediente: lista com filtros, painel de detalhe e controles de 44px.\n\n`/indicadores` é provisória: hoje mostra a volta para a lista e os contadores. As barras de pendências e a avaliação da IA ainda não foram construídas; este registro não define estilo de gráfico.",
+    "overview": "O sistema é um diagrama de linhas de transporte: fundo branco, tinta quase preta, um traço grosso, estações circulares e uma cor por departamento. A pergunta que o visual responde é sempre a mesma: onde a solicitação está, o que já passou e para qual departamento foi.\n\nA linguagem é de sinalização. Texto direto em Overpass com pesos altos, áreas de cor chapada, ícones de traço simples que ajudam a achar a informação, contraste forte e nenhum enfeite. A interface é calma e sem tom festivo: a cor intensa aparece quando indica uma ação, um erro ou um departamento.\n\nO cliente ainda não tem identidade visual. Nome do produto e cores são provisórios e ficam concentrados em poucos arquivos (`frontend/src/style.css`, `frontend/src/lib/departamentos.ts`, `frontend/src/lib/marca.ts`) para troca simples.\n\nO sistema cobre duas áreas. O chat do assinante (`/`) é uma coluna estreita, de controles grandes, que conduz uma solicitação por vez. A área da equipe (`/login`, `/dashboard`, `/indicadores`) usa a mesma paleta, tipografia, formas e codificação por departamento numa composição mais densa, para uso no computador durante o expediente: lista com filtros, painel de detalhe e controles de 44px.\n\n`/indicadores` mostra a volta para a lista, os contadores e as barras do que ainda está pendente. A avaliação da IA ainda não foi construída e não tem forma definida aqui.",
     "keyCharacteristics": [
       "Fundo branco plano, com a tinta escura em texto, cabeçalho e trecho percorrido.",
       "Uma cor fria por departamento, com a tinta como cor de departamento desconhecido.",
@@ -614,6 +637,7 @@
       "Don't usar cores de linha para prioridade, status ou enfeite, nem vermelho, laranja, amarelo ou verde para departamento.",
       "Don't manter a cor de sinal numa solicitação resolvida.",
       "Don't pintar o status: ele é desenho e palavra, em tinta e cinza.",
+      "Don't desenhar quantidade só pela barra, nem usar nela as cores de linha ou de sinal.",
       "Don't colocar texto pequeno em branco sobre as cores de linha.",
       "Don't usar Cinza Trilho em texto ou na borda de campos e controles ativos.",
       "Don't adicionar sombras de elevação, degradês ou desfoque.",

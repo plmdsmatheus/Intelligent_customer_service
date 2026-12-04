@@ -12,6 +12,7 @@ colors:
   borda-campo: "#667085"
   trilho: "#d0d5dd"
   destructive: "#b42318"
+  superficie: "#f2f4f7"
   linha-comercial: "#b0247f"
   linha-suporte-tecnico: "#1c64c8"
   linha-financeiro: "#0e7c8b"
@@ -236,6 +237,15 @@ components:
     backgroundColor: "{colors.borda-campo}"
     rounded: "{rounded.full}"
     size: "14px"
+  pending-track:
+    backgroundColor: "{colors.superficie}"
+    height: "16px"
+  pending-bar-open:
+    backgroundColor: "{colors.foreground}"
+    height: "16px"
+  pending-bar-progress:
+    backgroundColor: "{colors.borda-campo}"
+    height: "16px"
   detail-panel:
     backgroundColor: "{colors.background}"
     textColor: "{colors.foreground}"
@@ -262,7 +272,7 @@ O cliente ainda não tem identidade visual. Nome do produto e cores são provis�
 
 O sistema cobre duas áreas. O chat do assinante (`/`) é uma coluna estreita, de controles grandes, que conduz uma solicitação por vez. A área da equipe (`/login`, `/dashboard`, `/indicadores`) usa a mesma paleta, tipografia, formas e codificação por departamento numa composição mais densa, para uso no computador durante o expediente: lista com filtros, painel de detalhe e controles de 44px.
 
-`/indicadores` é provisória: hoje mostra a volta para a lista e os contadores. As barras de pendências e a avaliação da IA ainda não foram construídas; este registro não define estilo de gráfico.
+`/indicadores` mostra a volta para a lista, os contadores e as barras do que ainda está pendente. A avaliação da IA ainda não foi construída e não tem forma definida aqui.
 
 **Key Characteristics:**
 - Fundo branco plano, com a tinta escura em texto, cabeçalho e trecho percorrido.
@@ -312,6 +322,7 @@ Só no selo de prioridade da lista, em fundo cheio. Os contadores e os seletores
 - **Cinza Contorno** (`borda-campo`): borda dos campos, seletores, botões secundários e de símbolo, estações de status ainda não alcançadas e o trilho inteiro de uma solicitação resolvida.
 - **Cinza Trilho** (`trilho`): trecho e estações ainda não alcançados; divisórias de 2px do formulário de edição; borda dos cards, do painel, da prioridade resolvida e dos botões inativos. Contraste baixo sobre o branco, por isso não serve para texto.
 - **Vermelho Erro** (`destructive`): texto de erro e borda de campo inválido.
+- **Cinza Superfície** (`superficie`, `--secondary` no código): trilha das barras de pendências, mostrando o tamanho máximo. Não leva texto.
 
 ### Named Rules
 **A Regra da Cor com Dono.** Cada família de cor responde a uma pergunta. Cor fria de linha diz o departamento; cor de sinal diz a prioridade; o status é desenhado só em tinta e cinza. Nenhuma é reaproveitada como enfeite. A faixa sob o cabeçalho, que mostra o conjunto das linhas, é o único uso de cor de linha sem um departamento específico.
@@ -333,7 +344,7 @@ Só no selo de prioridade da lista, em fundo cheio. Os contadores e os seletores
 - **Display** (800, 1.875rem, 1.25): nome do departamento na placa de chegada.
 - **Headline** (800, 1.65rem, 1.25): título no cabeçalho escuro, com quebra equilibrada. Na equipe, abaixo de 640px, cai para 1.5rem.
 - **Detail title** (800, 1.5rem, 1.25): assunto no painel de detalhe.
-- **Title** (800, 1.25rem, 1.25): nome de cada estação, resumo acima da lista (abertas e urgentes) e número de cada contador. Na placa, o rótulo da estação usa 1.125rem em peso 700.
+- **Title** (800, 1.25rem, 1.25): nome de cada estação, resumo acima da lista (abertas e urgentes) e número de cada contador e das barras, e título das seções dos indicadores. Na placa, o rótulo da estação usa 1.125rem em peso 700.
 - **Body** (400, 1rem, 1.5): instruções, valores, avisos de andamento, seletores e o texto do detalhe. A resposta final do chat usa entrelinha 1.625. Assunto na lista e títulos de seção do detalhe usam o corpo em peso 800.
 - **Input** (400, 1.125rem): texto digitado; o campo de várias linhas usa entrelinha 1.375.
 - **Action** (800, 1.125rem): rótulo do botão principal.
@@ -367,7 +378,7 @@ O `main` tem 24px no topo e 48px na base. A página de solicitações empilha, c
 
 Ao abrir o painel, o item escolhido continua à vista; ao fechar, o foco volta a ele. Textos longos quebram dentro da coluna, e mensagens preservam as quebras digitadas.
 
-`/indicadores` tem hoje o botão de voltar no alto à esquerda e os contadores centrados, com 32px entre blocos. É provisória.
+`/indicadores` empilha, com 32px entre blocos: o botão de voltar no alto à esquerda, os contadores centrados e as pendências numa coluna centrada de até 672px, alinhada à esquerda. A mesma composição vale no celular, onde os contadores quebram em várias linhas.
 
 ## Elevation & Depth
 
@@ -378,7 +389,7 @@ O sistema é plano. Não há sombras de elevação. A única camada sobre o cont
 
 ## Shapes
 
-Três formas. **Círculos** para estações e departamentos: 34px com borda de 8px no chat; no terminal, anel branco de 40px com borda de 12px; no histórico, 20px com borda de 5px; no trilho de status, 14px com borda de 3px; ponto cheio de 12px junto do nome do departamento. **Cantos levemente arredondados**: 6px em botões, campos, seletores, cards da lista e no painel lateral; 4px em selos de prioridade, marca de revisão, dica e no contorno de foco dos links. **Cantos retos** para sinalização: cabeçalho, faixa de cinco cores (10px de altura, partes iguais) e placa do departamento.
+Três formas. **Círculos** para estações e departamentos: 34px com borda de 8px no chat; no terminal, anel branco de 40px com borda de 12px; no histórico, 20px com borda de 5px; no trilho de status, 14px com borda de 3px; ponto cheio de 12px junto do nome do departamento. **Cantos levemente arredondados**: 6px em botões, campos, seletores, cards da lista e no painel lateral; 4px em selos de prioridade, marca de revisão, dica e no contorno de foco dos links. **Cantos retos** para sinalização: cabeçalho, faixa de cinco cores (10px de altura, partes iguais), placa do departamento e barras de pendências.
 
 A linha tem 8px de largura, centrada nas estações, no chat e no histórico; no trilho de status, que é pequeno e deitado, 4px. Bordas e divisórias têm 2px. O tracejado é reservado à marca de revisão.
 
@@ -465,6 +476,17 @@ O histórico de alterações é um trecho menor da mesma linha: estações de 20
 ### Contadores
 Ícone, rótulo (Caption em Cinza Texto) e número (Title, algarismos tabulares) empilhados, sem caixa e sem cor, centrados e agrupados: total, status, prioridade e triagem manual, com 32px entre grupos e 20px dentro deles. Hoje só em `/indicadores`.
 
+### Barras de pendências
+Mostram só o que espera alguém: abertas e em andamento. As resolvidas ficam fora das barras e entram apenas no total usado no percentual.
+- **Forma:** trilha de 16px em Cinza Superfície, cantos retos, sem eixo, grade nem animação. **Abertas** em Tinta e **Em andamento** em Cinza Contorno, as mesmas tintas do status.
+- **Por status:** duas linhas, cada uma com ícone e nome à esquerda, número em Title à direita e a barra abaixo, a 12px uma da outra. A maior ocupa a trilha inteira.
+- **Por departamento:** barra dividida em dois segmentos, na mesma escala para todos (o departamento com mais pendências ocupa a trilha). Acima, ponto e nome do departamento, quantidade em Title e o percentual pendente do próprio departamento em Caption, numa coluna de 48px; abaixo, a divisão escrita ("9 abertas, 3 em andamento"). Linhas a 16px, ordenadas por quantidade pendente e depois por nome.
+- **Legenda e explicação:** amostras de 20px por 12px com o nome, e uma frase que diz o que são o número e o percentual.
+- **Leitura:** a barra é decorativa (`aria-hidden`); todo valor está escrito.
+- **Vazio:** sem pendências, as duas seções dão lugar a "Nenhuma pendência no momento."
+
+Cada seção tem título em Title com ícone. Componente `dashboard/Pendencias`.
+
 ### Placa do departamento
 A estação final alcançada vira uma faixa reta na cor do departamento, que avança 76px para a esquerda e 20px para a direita sobre a coluna, com anel branco sobre o ponto da linha, nome do departamento em Display e o rótulo da estação abaixo, ambos brancos. O contorno de foco dentro dela é branco. Protocolo, resposta e próxima ação ficam abaixo, sobre o branco.
 
@@ -493,6 +515,7 @@ Texto, sem caixa nem ícone. Erro em negrito vermelho com `role="alert"`; andame
 - **Don't** usar cores de linha para prioridade, status ou enfeite, nem vermelho, laranja, amarelo ou verde para departamento.
 - **Don't** manter a cor de sinal numa solicitação resolvida.
 - **Don't** pintar o status: ele é desenho e palavra, em tinta e cinza.
+- **Don't** desenhar quantidade só pela barra, nem usar nela as cores de linha ou de sinal.
 - **Don't** colocar texto pequeno em branco sobre as cores de linha.
 - **Don't** usar Cinza Trilho em texto ou na borda de campos e controles ativos.
 - **Don't** adicionar sombras de elevação, degradês ou desfoque.
