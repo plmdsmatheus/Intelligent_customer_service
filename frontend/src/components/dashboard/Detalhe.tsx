@@ -1,5 +1,8 @@
+import { Mail, Phone } from "lucide-react"
 import { useCallback, useId, useState, type FormEvent, type ReactNode } from "react"
 import { Aviso, Botao } from "@/components/chat/controles"
+import { BOTAO_DE_ICONE, Dica } from "@/components/Dica"
+import { IconeWhatsApp } from "@/components/IconeWhatsApp"
 import { BOTAO_SECUNDARIO, SELETOR } from "@/components/dashboard/estilos"
 import { saiuDoAlcance, vaiPerderDeVista, type useDetalhe } from "@/components/dashboard/useDetalhe"
 import { formatarData } from "@/lib/datas"
@@ -95,21 +98,28 @@ function Conteudo({ item, usuario, ...painel }: Painel & { item: Detalhada }) {
 
       <p className="break-words whitespace-pre-line">{item.mensagem}</p>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+      {/* relative: a dica ocupa a largura da linha, e um e-mail comprido não sai da tela */}
+      <div className="relative flex gap-3">
         {item.email && (
           <Contato
+            nome={`E-mail: ${item.email}`}
             href={`mailto:${item.email}?subject=${encodeURIComponent(`Protocolo ${item.protocolo}`)}`}
           >
-            <Email endereco={item.email} />
+            <Mail aria-hidden="true" className="size-6" strokeWidth={2} />
           </Contato>
         )}
         {telefone && (
           <>
-            <span className="tabular-nums">{formatarTelefone(telefone)}</span>
-            <Contato href={`tel:+${telefone}`}>Ligar</Contato>
+            <Contato nome={`Ligar: ${formatarTelefone(telefone)}`} href={`tel:+${telefone}`}>
+              <Phone aria-hidden="true" className="size-6" strokeWidth={2} />
+            </Contato>
             {/* Abrir a conversa envia o número do cliente à Meta */}
-            <Contato href={`https://wa.me/${telefone}`} externo>
-              WhatsApp
+            <Contato
+              nome={`WhatsApp: ${formatarTelefone(telefone)}`}
+              href={`https://wa.me/${telefone}`}
+              externo
+            >
+              <IconeWhatsApp className="size-6" />
             </Contato>
           </>
         )}
@@ -312,27 +322,18 @@ function Pares({ pares }: { pares: [string, string | null | undefined][] }) {
   )
 }
 
-/** Se precisar quebrar, que seja depois da arroba, e não no meio do domínio. */
-function Email({ endereco }: { endereco: string }) {
-  const [usuario, dominio] = endereco.split("@")
-  return (
-    <>
-      {usuario}@<wbr />
-      {dominio}
-    </>
-  )
-}
-
-function Contato(props: { href: string; externo?: boolean; children: ReactNode }) {
-  const { href, externo, children } = props
+function Contato(props: { nome: string; href: string; externo?: boolean; children: ReactNode }) {
+  const { nome, href, externo, children } = props
   return (
     <a
       href={href}
+      aria-label={nome}
       target={externo ? "_blank" : undefined}
       rel={externo ? "noopener noreferrer" : undefined}
-      className="max-w-full min-w-0 rounded py-1 font-bold break-words text-primary underline underline-offset-4 hover:text-primary-forte focus-visible:outline-3 focus-visible:outline-primary"
+      className={BOTAO_DE_ICONE}
     >
       {children}
+      <Dica texto={nome} className="max-w-full wrap-anywhere" />
     </a>
   )
 }

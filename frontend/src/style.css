@@ -27,11 +27,22 @@
   --borda-campo: #667085;
   --trilho: #d0d5dd;
   --ring: #1c64c8;
+  /* Sinal de prioridade */
+  --sinal-urgente: #b42318;
+  --sinal-alta: #f97316;
+  --sinal-media: #facc15;
+  --sinal-baixa: #15803d;
+  --resolvida: #e4e7ec;
 }
 
 @theme inline {
   --font-sans: "Overpass Variable", ui-sans-serif, system-ui, sans-serif;
   --color-primary-forte: var(--primary-forte);
+  --color-sinal-urgente: var(--sinal-urgente);
+  --color-sinal-alta: var(--sinal-alta);
+  --color-sinal-media: var(--sinal-media);
+  --color-sinal-baixa: var(--sinal-baixa);
+  --color-resolvida: var(--resolvida);
   --color-primary-claro: var(--primary-claro);
   --color-borda-campo: var(--borda-campo);
   --color-trilho: var(--trilho);

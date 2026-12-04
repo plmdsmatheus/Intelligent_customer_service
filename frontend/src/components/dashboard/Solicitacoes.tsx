@@ -1,7 +1,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { ChartColumn } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import { Aviso } from "@/components/chat/controles"
+import { BOTAO_DE_ICONE, Dica } from "@/components/Dica"
 import { Detalhe } from "@/components/dashboard/Detalhe"
 import { BOTAO_SECUNDARIO } from "@/components/dashboard/estilos"
 import { Filtros } from "@/components/dashboard/Filtros"
@@ -114,15 +116,17 @@ export function Solicitacoes(props: Props) {
           {painel.transferida}
         </p>
 
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <p className="text-xl font-extrabold tabular-nums">
+        <div className="flex items-center justify-between gap-x-4">
+          <p className="min-w-0 text-xl font-extrabold tabular-nums">
             {resumo.data && resumoEmUmaLinha(resumo.data)}
           </p>
           <Link
             to="/indicadores"
-            className="rounded py-1 font-bold text-primary underline underline-offset-4 hover:text-primary-forte focus-visible:outline-3 focus-visible:outline-primary"
+            aria-label="Ver indicadores"
+            className={cn(BOTAO_DE_ICONE, "relative")}
           >
-            Ver indicadores
+            <ChartColumn aria-hidden="true" className="size-6" strokeWidth={2.5} />
+            <Dica texto="Ver indicadores" className="right-0 left-auto" />
           </Link>
         </div>
 

@@ -1,8 +1,8 @@
-/** Cor de cada linha. Departamentos criados depois no Admin usam a tinta, neutra. */
+/** Cor de cada linha, só em tons frios: vermelho a verde é o sinal de prioridade. Departamentos criados depois no Admin usam a tinta, neutra. */
 const CORES: Record<string, string> = {
-  comercial: "#e8590c",
+  comercial: "#b0247f",
   "suporte-tecnico": "#1c64c8",
-  financeiro: "#0f8a5f",
+  financeiro: "#0e7c8b",
   ouvidoria: "#7a3fb8",
   "atendimento-geral": "#667085",
 }

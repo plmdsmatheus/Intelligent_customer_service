@@ -1,9 +1,11 @@
 import { useMutation } from "@tanstack/react-query"
+import { MessageSquarePlus } from "lucide-react"
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Aviso, Botao, Campo, Link } from "@/components/chat/controles"
 import { Cabecalho } from "@/components/Cabecalho"
 import { Estacao, type Situacao } from "@/components/chat/Estacao"
 import { Protocolo } from "@/components/chat/Protocolo"
+import { BOTAO_DE_ICONE, Dica } from "@/components/Dica"
 import { AVISO_DE_ESPERA, ErroDeEnvio, registrarSolicitacao, type Registrada } from "@/lib/api"
 import { corDoDepartamento } from "@/lib/departamentos"
 import { guardarRascunho, lerRascunho, RASCUNHO_VAZIO } from "@/lib/rascunho"
@@ -18,6 +20,7 @@ import {
   type Etapa,
 } from "@/lib/solicitacao"
 import { formatarEspera, useEspera } from "@/lib/useEspera"
+import { cn } from "@/lib/utils"
 
 const AVISO_DE_DEMORA_MS = 8000
 
@@ -345,9 +348,15 @@ export function Chat() {
                 <p id="resposta" className="leading-relaxed text-pretty">
                   {registrada.resposta}
                 </p>
-                <Link className="text-lg" onClick={recomecar}>
-                  Nova solicitação
-                </Link>
+                <button
+                  type="button"
+                  aria-label="Nova solicitação"
+                  className={cn(BOTAO_DE_ICONE, "relative")}
+                  onClick={recomecar}
+                >
+                  <MessageSquarePlus aria-hidden="true" className="size-6" strokeWidth={2.5} />
+                  <Dica texto="Nova solicitação" />
+                </button>
               </div>
             ) : (
               <p className="text-muted-foreground">Aparece depois do envio.</p>
