@@ -105,6 +105,7 @@ test("no computador, abrir um item do fim não tira o atendente do lugar", async
 
   await expect(titulo(page, 18)).toBeInViewport()
   await expect(assunto(page, 18)).toBeInViewport()
+  await expect(linha(page, 18)).toBeInViewport({ ratio: 0.95 })
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(400)
   // O painel acompanha a rolagem da lista
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))

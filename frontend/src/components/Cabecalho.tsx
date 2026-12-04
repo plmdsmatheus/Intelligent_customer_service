@@ -18,20 +18,33 @@ export function Cabecalho(props: Props) {
   return (
     <>
       <header className="bg-foreground text-background">
-        <div className={cn("relative mx-auto px-5 py-5", largura, centralizado && "text-center")}>
+        <div
+          className={cn(
+            "relative mx-auto px-5 py-5",
+            largura,
+            centralizado && "py-3 text-center sm:py-5",
+          )}
+        >
           <div
             className={cn(
               "flex gap-4",
-              // Em tela estreita a ação ganha a própria linha, para não cobrir o título
               centralizado ? "flex-col items-center" : "items-start justify-between",
             )}
           >
             <div>
-              <h1 className="text-[1.65rem] leading-tight font-extrabold text-balance">{titulo}</h1>
+              <h1
+                className={cn(
+                  "text-[1.65rem] leading-tight font-extrabold text-balance",
+                  // Menor no celular, para caber ao lado da ação no canto
+                  centralizado && "text-2xl sm:text-[1.65rem]",
+                )}
+              >
+                {titulo}
+              </h1>
               <p className="mt-0.5 text-sm text-background/80">{NOME_DO_PRODUTO}</p>
             </div>
             {acao && centralizado ? (
-              <div className="order-first self-end sm:absolute sm:top-5 sm:right-5">{acao}</div>
+              <div className="absolute top-3 right-3 sm:top-5 sm:right-5">{acao}</div>
             ) : (
               acao
             )}

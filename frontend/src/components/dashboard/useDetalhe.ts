@@ -14,7 +14,11 @@ export const vaiPerderDeVista = (usuario: Usuario, destino: string | undefined) 
 
 type Pedido = { id: number; mudancas: Alteracao }
 
-export function useDetalhe(aberta: number | null, usuario: Usuario | undefined, fechar: () => void) {
+export function useDetalhe(
+  aberta: number | null,
+  usuario: Usuario | undefined,
+  aoTransferir: () => void,
+) {
   const cliente = useQueryClient()
   const [transferida, setTransferida] = useState("")
   const detalhe = useQuery({
@@ -44,7 +48,7 @@ export function useDetalhe(aberta: number | null, usuario: Usuario | undefined, 
         setTransferida(`Solicitação ${nova.protocolo} transferida para ${nova.departamento.nome}.`)
         cliente.removeQueries({ queryKey: ["solicitacao", id] })
         // Quem já abriu outra enquanto gravava não tem o painel fechado
-        if (id === aberta) fechar()
+        if (id === aberta) aoTransferir()
       } else {
         cliente.setQueryData(["solicitacao", id], nova)
       }

@@ -53,7 +53,7 @@ export function AreaDaEquipe({ titulo, eu, erros, children }: Props) {
           <button
             type="button"
             onClick={sair}
-            className="min-h-11 shrink-0 rounded-md border-2 border-background px-4 font-bold hover:bg-background hover:text-foreground focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-background"
+            className="min-h-11 shrink-0 rounded-md border-2 border-background px-3 font-bold sm:px-4 hover:bg-background hover:text-foreground focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-background"
           >
             Sair
           </button>
@@ -82,7 +82,7 @@ export function AreaDaEquipe({ titulo, eu, erros, children }: Props) {
 
 function Identificacao({ usuario }: { usuario: Usuario }) {
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+    <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 sm:mt-4">
       <p className="font-extrabold break-words">{usuario.nome || usuario.usuario}</p>
       {usuario.admin ? (
         <p>Todos os departamentos</p>

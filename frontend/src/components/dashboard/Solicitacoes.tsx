@@ -9,6 +9,7 @@ import { idDoItem, Lista } from "@/components/dashboard/Lista"
 import { useDetalhe } from "@/components/dashboard/useDetalhe"
 import { ATUALIZACAO, useResumo } from "@/lib/consultas"
 import { buscarDaEquipe, ErroDaApi, type Usuario } from "@/lib/equipe"
+import { painelAoLado } from "@/lib/tela"
 import { cn } from "@/lib/utils"
 import {
   consulta,
@@ -48,16 +49,22 @@ export function useSolicitacoes(usuario: Usuario | undefined) {
 
   const enderecoDe = (id: number) => `/dashboard${endereco(filtros, pagina, id)}`
   const focoNoItem = useRef<number | null>(null)
+  const semPainel = () => definirParametros(endereco(filtros, pagina, null))
   function fechar() {
     focoNoItem.current = aberta
-    definirParametros(endereco(filtros, pagina, null))
+    semPainel()
   }
   useEffect(() => {
+    // A lista muda de formato ao abrir o painel: o item escolhido continua à vista
+    if (aberta && painelAoLado()) {
+      // A linha inteira, e não só o assunto, que é o elemento com o id
+      document.getElementById(idDoItem(aberta))?.closest("li")?.scrollIntoView?.({ block: "nearest" })
+    }
     if (aberta || !focoNoItem.current) return
     document.getElementById(idDoItem(focoNoItem.current))?.focus()
     focoNoItem.current = null
   }, [aberta])
-  const painel = useDetalhe(aberta, usuario, fechar)
+  const painel = useDetalhe(aberta, usuario, semPainel)
 
   const paginaSumiu = pagina > 1 && lista.error instanceof ErroDaApi && lista.error.status === 404
   useEffect(() => {
@@ -85,8 +92,11 @@ export function Solicitacoes(props: Props) {
   // O item transferido sai da lista; o foco vai para a explicação
   const avisoDeTransferencia = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
-    if (painel.transferida) avisoDeTransferencia.current?.focus()
-  }, [painel.transferida])
+    // Só depois de o painel fechar: em tela estreita a coluna do aviso estava escondida
+    if (!painel.transferida || aberta) return
+    avisoDeTransferencia.current?.focus()
+    avisoDeTransferencia.current?.scrollIntoView?.({ block: "nearest" })
+  }, [painel.transferida, aberta])
 
   const paginas = Math.ceil((lista.data?.count ?? 0) / POR_PAGINA)
   const filtrado = Object.values(filtros).some(Boolean)

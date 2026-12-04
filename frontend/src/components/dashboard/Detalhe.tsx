@@ -3,6 +3,7 @@ import { Aviso, Botao } from "@/components/chat/controles"
 import { BOTAO_SECUNDARIO } from "@/components/dashboard/estilos"
 import { saiuDoAlcance, vaiPerderDeVista, type useDetalhe } from "@/components/dashboard/useDetalhe"
 import { formatarData } from "@/lib/datas"
+import { COR_NEUTRA, corDoDepartamento } from "@/lib/departamentos"
 import { ErroDaApi, type Usuario } from "@/lib/equipe"
 import {
   PRIORIDADES,
@@ -12,6 +13,14 @@ import {
   type Departamento,
   type Detalhada,
 } from "@/lib/solicitacoes"
+import { painelAoLado } from "@/lib/tela"
+import { formatarTelefone, SEPARADOR } from "@/lib/texto"
+import { cn } from "@/lib/utils"
+
+const INATIVO = cn(
+  "border-2 border-trilho aria-disabled:cursor-default aria-disabled:bg-background",
+  "aria-disabled:text-muted-foreground aria-disabled:hover:bg-background",
+)
 
 type Painel = ReturnType<typeof useDetalhe> & { usuario: Usuario }
 
@@ -43,10 +52,12 @@ export function Detalhe({ aoFechar, ...painel }: Painel & { aoFechar: () => void
   return (
     <section
       aria-label="Detalhe da solicitação"
-      className="min-w-0 space-y-5 lg:rounded-md lg:border-2 lg:border-trilho lg:p-5"
+      // Ao lado da lista, o painel acompanha a rolagem e rola por dentro
+      className="min-w-0 space-y-5 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:rounded-md lg:border-2 lg:border-trilho lg:p-5"
     >
       <button type="button" className={BOTAO_SECUNDARIO} onClick={aoFechar}>
-        Voltar à lista
+        <span className="lg:hidden">Voltar à lista</span>
+        <span className="max-lg:hidden">Fechar</span>
       </button>
       {conteudo()}
     </section>
@@ -57,7 +68,11 @@ function Conteudo({ item, usuario, ...painel }: Painel & { item: Detalhada }) {
   const departamentos = painel.departamentos.data ?? []
   const nomeDe = (slug: string) => departamentos.find((d) => d.slug === slug)?.nome ?? slug
   // Estável: o foco vai ao título quando ele aparece, e não a cada atualização
-  const focar = useCallback((titulo: HTMLHeadingElement | null) => titulo?.focus(), [])
+  // Ao lado da lista, focar não pode tirar o atendente do lugar; sozinho, abre no topo
+  const focar = useCallback(
+    (titulo: HTMLHeadingElement | null) => titulo?.focus({ preventScroll: painelAoLado() }),
+    [],
+  )
   const { classificacao, resposta, historico = [] } = item.dados
   const telefone = item.telefone && telefoneInternacional(item.telefone)
 
@@ -85,12 +100,12 @@ function Conteudo({ item, usuario, ...painel }: Painel & { item: Detalhada }) {
           <Contato
             href={`mailto:${item.email}?subject=${encodeURIComponent(`Protocolo ${item.protocolo}`)}`}
           >
-            {item.email}
+            <Email endereco={item.email} />
           </Contato>
         )}
         {telefone && (
           <>
-            <span className="tabular-nums">+{telefone}</span>
+            <span className="tabular-nums">{formatarTelefone(telefone)}</span>
             <Contato href={`tel:+${telefone}`}>Ligar</Contato>
             {/* Abrir a conversa envia o número do cliente à Meta */}
             <Contato href={`https://wa.me/${telefone}`} externo>
@@ -137,17 +152,36 @@ function Conteudo({ item, usuario, ...painel }: Painel & { item: Detalhada }) {
 
       <Secao titulo="Histórico de alterações">
         {historico.length ? (
-          <ol className="space-y-3">
-            {historico.map((registro, indice) => (
-              <li key={indice}>
-                <p className="font-bold">
-                  {registro.usuario} · {formatarData(registro.quando)}
-                </p>
-                {Object.entries(registro.alteracoes).map(([campo, { de, para }]) => (
-                  <p key={campo}>{descrever(campo, de, para, nomeDe)}</p>
-                ))}
-              </li>
-            ))}
+          <ol>
+            {historico.map((registro, indice) => {
+              const destino = registro.alteracoes.departamento?.para
+              const cor = destino ? corDoDepartamento(destino) : COR_NEUTRA
+              return (
+                <li key={indice} data-departamento={destino} className="relative pb-4 pl-9 last:pb-0">
+                  {indice < historico.length - 1 && (
+                    <span
+                      data-trecho
+                      aria-hidden="true"
+                      className="absolute top-5 -bottom-1 left-1.5 w-2 bg-foreground"
+                    />
+                  )}
+                  <span
+                    data-estacao
+                    aria-hidden="true"
+                    className="absolute top-0.5 left-0 size-5 rounded-full border-[5px] bg-background"
+                    style={{ borderColor: cor }}
+                  />
+                  <p className="font-bold">
+                    {registro.usuario}
+                    {SEPARADOR}
+                    {formatarData(registro.quando)}
+                  </p>
+                  {Object.entries(registro.alteracoes).map(([campo, { de, para }]) => (
+                    <p key={campo}>{descrever(campo, de, para, nomeDe)}</p>
+                  ))}
+                </li>
+              )
+            })}
           </ol>
         ) : (
           <p>Nenhuma alteração até agora.</p>
@@ -238,7 +272,12 @@ function Edicao({ item, usuario, departamentos, envio, salvar }: Painel & { item
         <p className="font-bold">Depois de transferir, você deixa de ver esta solicitação.</p>
       )}
       {falha && <Aviso>{falha}</Aviso>}
-      <Botao type="submit" aria-disabled={!mudou || envio.isPending}>
+      <Botao
+        type="submit"
+        aria-disabled={!mudou || envio.isPending}
+        // Sem nada a salvar o botão parece inativo; o cinza cheio fica só para "Salvando…"
+        className={cn(!mudou && !envio.isPending && INATIVO)}
+      >
         {rotulo()}
       </Botao>
       <p role="status" className="font-bold">
@@ -273,13 +312,25 @@ function Pares({ pares }: { pares: [string, string | null | undefined][] }) {
   )
 }
 
-function Contato({ href, externo, children }: { href: string; externo?: boolean; children: string }) {
+/** Se precisar quebrar, que seja depois da arroba, e não no meio do domínio. */
+function Email({ endereco }: { endereco: string }) {
+  const [usuario, dominio] = endereco.split("@")
+  return (
+    <>
+      {usuario}@<wbr />
+      {dominio}
+    </>
+  )
+}
+
+function Contato(props: { href: string; externo?: boolean; children: ReactNode }) {
+  const { href, externo, children } = props
   return (
     <a
       href={href}
       target={externo ? "_blank" : undefined}
       rel={externo ? "noopener noreferrer" : undefined}
-      className="rounded py-1 font-bold break-all text-primary underline underline-offset-4 hover:text-primary-forte focus-visible:outline-3 focus-visible:outline-primary"
+      className="max-w-full min-w-0 rounded py-1 font-bold break-words text-primary underline underline-offset-4 hover:text-primary-forte focus-visible:outline-3 focus-visible:outline-primary"
     >
       {children}
     </a>
