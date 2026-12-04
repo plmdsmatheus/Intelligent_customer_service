@@ -10,5 +10,6 @@ urlpatterns = [
     path("solicitacoes/", views.SolicitacoesView.as_view(), name="solicitacoes"),
     path("solicitacoes/resumo/", views.ResumoView.as_view(), name="resumo"),
     path("solicitacoes/<int:pk>/", views.SolicitacaoView.as_view(), name="solicitacao"),
+    path("avaliacao/", views.AvaliacaoView.as_view(), name="avaliacao"),
     path("departamentos/", views.DepartamentosView.as_view(), name="departamentos"),
 ]

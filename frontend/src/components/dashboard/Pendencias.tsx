@@ -1,5 +1,6 @@
-import { Building2, CircleDot, Clock3, Inbox, type LucideIcon } from "lucide-react"
-import { useId, type ReactNode } from "react"
+import { Building2, CircleDot, Clock3, Inbox } from "lucide-react"
+import type { ReactNode } from "react"
+import { Secao } from "@/components/dashboard/Secao"
 import { corDoDepartamento } from "@/lib/departamentos"
 import { STATUS, type Resumo } from "@/lib/solicitacoes"
 import { cn } from "@/lib/utils"
@@ -110,19 +111,5 @@ function Trilha({ children }: { children: ReactNode }) {
     <div aria-hidden="true" className="flex h-4 bg-secondary">
       {children}
     </div>
-  )
-}
-
-function Secao(props: { titulo: string; simbolo: LucideIcon; children: ReactNode }) {
-  const { titulo, simbolo: Simbolo, children } = props
-  const id = useId()
-  return (
-    <section aria-labelledby={id} className="space-y-3">
-      <h2 id={id} className="flex items-center gap-2 text-xl font-extrabold">
-        <Simbolo aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.25} />
-        {titulo}
-      </h2>
-      {children}
-    </section>
   )
 }

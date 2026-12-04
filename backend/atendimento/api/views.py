@@ -1,10 +1,11 @@
 from django.db.models import Case, Count, F, Q, When
 from django.http import Http404
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.generics import GenericAPIView, ListAPIView
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -22,7 +23,7 @@ from atendimento.api.serializers import (
 )
 from atendimento.api.throttles import ChatPorHora, ChatPorMinuto, LoginPorMinuto
 from atendimento.models import Departamento, Solicitacao
-from atendimento.services import equipe
+from atendimento.services import avaliacao, equipe
 from atendimento.services.registro import registrar
 
 FILTROS = [OpenApiParameter(nome, str) for nome in ("departamento", "prioridade", "status")]
@@ -171,6 +172,22 @@ class ResumoView(APIView):
                 "por_departamento": por_departamento(consulta),
             }
         )
+
+
+class SoAdministrador(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_superuser
+
+
+class AvaliacaoView(APIView):
+    permission_classes = [IsAuthenticated, SoAdministrador]
+
+    @extend_schema(responses=OpenApiTypes.OBJECT, summary="Última avaliação da IA")
+    def get(self, request):
+        relatorio = avaliacao.ultimo_relatorio()
+        if relatorio is None:
+            return Response({"detail": "Nenhuma avaliação ainda."}, status.HTTP_404_NOT_FOUND)
+        return Response(relatorio)
 
 
 class DepartamentosView(ListAPIView):

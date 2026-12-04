@@ -132,3 +132,6 @@ SPECTACULAR_SETTINGS = {
 
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
+
+# Último relatório do comando avaliar_ia (fora do git)
+AVALIACAO_RELATORIO = BASE_DIR / "relatorios" / "avaliacao.json"
