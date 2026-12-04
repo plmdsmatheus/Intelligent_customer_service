@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T18:15:45+00:00",
+  "generatedAt": "2026-12-04T20:30:00+00:00",
   "title": "Design System: Atendimento Inteligente",
   "extensions": {
     "colorMeta": {
@@ -510,7 +510,7 @@
       "name": "Marca de revisão",
       "kind": "chip",
       "refersTo": "review-mark",
-      "description": "Classificação que veio da contingência.",
+      "description": "Classificação que veio da contingência ou que a mensagem tentou ditar.",
       "html": "<p class=\"ds-rv\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>Revisar classificação</p>",
       "css": ".ds-rv{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;margin:0;padding:2px 8px;border:2px dashed #101828;border-radius:4px;color:#101828;font-size:.875rem;font-weight:700}"
     },
@@ -560,11 +560,26 @@
       "description": "Por departamento: abertas e em andamento, com quantidade e percentual.",
       "html": "<div class=\"ds-pb\"><p><span><i></i>Financeiro</span><span><b>12</b><small>75%</small></span></p><div aria-hidden=\"true\"><span class=\"a\"></span><span class=\"e\"></span></div><small>9 abertas, 3 em andamento</small></div>",
       "css": ".ds-pb{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;color:#101828}.ds-pb p{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 4px;font-weight:700}.ds-pb p span{display:flex;align-items:baseline;gap:8px}.ds-pb p i{width:12px;height:12px;border-radius:9999px;background:#0e7c8b}.ds-pb b{font-size:1.25rem;font-weight:800}.ds-pb small{font-size:.875rem;font-weight:400;color:#475467}.ds-pb p small{width:48px;text-align:right}.ds-pb div{display:flex;height:16px;margin-bottom:4px;background:#f2f4f7}.ds-pb .a{width:75%;background:#101828}.ds-pb .e{width:25%;background:#667085}"
+    },
+    {
+      "name": "Aviso de revisão",
+      "kind": "custom",
+      "refersTo": "review-mark",
+      "description": "No detalhe: motivo da marca e confirmação.",
+      "html": "<div class=\"ds-av\"><p><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg><b>Revisar classificação</b></p><p>A mensagem tenta ditar a própria classificação, então a prioridade ficou em no máximo média. Corrija abaixo ou confirme se estiver certa.</p><button type=\"button\">✓ Confirmar classificação</button></div>",
+      "css": ".ds-av{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;color:#101828;display:grid;gap:12px;justify-items:start;padding:16px;border:2px dashed #101828;border-radius:6px}.ds-av p{display:flex;align-items:center;gap:8px;margin:0;line-height:1.5}.ds-av b{font-weight:800}.ds-av button{font:700 1rem 'Overpass Variable',ui-sans-serif,sans-serif;min-height:44px;padding:0 16px;background:#fff;color:#101828;border:2px solid #667085;border-radius:6px;cursor:pointer}.ds-av button:hover{border-color:#1c64c8;color:#1c64c8}.ds-av button:focus-visible{outline:3px solid #1c64c8;outline-offset:2px}"
+    },
+    {
+      "name": "Métrica da avaliação",
+      "kind": "custom",
+      "description": "Rótulo, número e fração, sem caixa.",
+      "html": "<div class=\"ds-me\"><p>Departamento</p><b>93%</b><small>56 de 60</small></div>",
+      "css": ".ds-me{font-family:'Overpass Variable',ui-sans-serif,system-ui,sans-serif;color:#101828;display:grid;gap:2px}.ds-me p{margin:0;font-size:.875rem;font-weight:700}.ds-me b{font-size:1.5rem;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}.ds-me small{font-size:.875rem;color:#475467}"
     }
   ],
   "narrative": {
     "northStar": "Linhas de Atendimento",
-    "overview": "O sistema é um diagrama de linhas de transporte: fundo branco, tinta quase preta, um traço grosso, estações circulares e uma cor por departamento. A pergunta que o visual responde é sempre a mesma: onde a solicitação está, o que já passou e para qual departamento foi.\n\nA linguagem é de sinalização. Texto direto em Overpass com pesos altos, áreas de cor chapada, ícones de traço simples que ajudam a achar a informação, contraste forte e nenhum enfeite. A interface é calma e sem tom festivo: a cor intensa aparece quando indica uma ação, um erro ou um departamento.\n\nO cliente ainda não tem identidade visual. Nome do produto e cores são provisórios e ficam concentrados em poucos arquivos (`frontend/src/style.css`, `frontend/src/lib/departamentos.ts`, `frontend/src/lib/marca.ts`) para troca simples.\n\nO sistema cobre duas áreas. O chat do assinante (`/`) é uma coluna estreita, de controles grandes, que conduz uma solicitação por vez. A área da equipe (`/login`, `/dashboard`, `/indicadores`) usa a mesma paleta, tipografia, formas e codificação por departamento numa composição mais densa, para uso no computador durante o expediente: lista com filtros, painel de detalhe e controles de 44px.\n\n`/indicadores` mostra a volta para a lista, os contadores e as barras do que ainda está pendente. A avaliação da IA ainda não foi construída e não tem forma definida aqui.",
+    "overview": "O sistema é um diagrama de linhas de transporte: fundo branco, tinta quase preta, um traço grosso, estações circulares e uma cor por departamento. A pergunta que o visual responde é sempre a mesma: onde a solicitação está, o que já passou e para qual departamento foi.\n\nA linguagem é de sinalização. Texto direto em Overpass com pesos altos, áreas de cor chapada, ícones de traço simples que ajudam a achar a informação, contraste forte e nenhum enfeite. A interface é calma e sem tom festivo: a cor intensa aparece quando indica uma ação, um erro ou um departamento.\n\nO cliente ainda não tem identidade visual. Nome do produto e cores são provisórios e ficam concentrados em poucos arquivos (`frontend/src/style.css`, `frontend/src/lib/departamentos.ts`, `frontend/src/lib/marca.ts`) para troca simples.\n\nO sistema cobre duas áreas. O chat do assinante (`/`) é uma coluna estreita, de controles grandes, que conduz uma solicitação por vez. A área da equipe (`/login`, `/dashboard`, `/indicadores`) usa a mesma paleta, tipografia, formas e codificação por departamento numa composição mais densa, para uso no computador durante o expediente: lista com filtros, painel de detalhe e controles de 44px.\n\n`/indicadores` mostra a volta para a lista, os contadores e as barras do que ainda está pendente. Para o administrador, mostra também a avaliação da IA.",
     "keyCharacteristics": [
       "Fundo branco plano, com a tinta escura em texto, cabeçalho e trecho percorrido.",
       "Uma cor fria por departamento, com a tinta como cor de departamento desconhecido.",

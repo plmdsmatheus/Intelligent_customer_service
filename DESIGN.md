@@ -272,7 +272,7 @@ O cliente ainda não tem identidade visual. Nome do produto e cores são provis�
 
 O sistema cobre duas áreas. O chat do assinante (`/`) é uma coluna estreita, de controles grandes, que conduz uma solicitação por vez. A área da equipe (`/login`, `/dashboard`, `/indicadores`) usa a mesma paleta, tipografia, formas e codificação por departamento numa composição mais densa, para uso no computador durante o expediente: lista com filtros, painel de detalhe e controles de 44px.
 
-`/indicadores` mostra a volta para a lista, os contadores e as barras do que ainda está pendente. A avaliação da IA ainda não foi construída e não tem forma definida aqui.
+`/indicadores` mostra a volta para a lista, os contadores, as barras do que ainda está pendente e, para o administrador, a avaliação da IA.
 
 **Key Characteristics:**
 - Fundo branco plano, com a tinta escura em texto, cabeçalho e trecho percorrido.
@@ -378,7 +378,7 @@ O `main` tem 24px no topo e 48px na base. A página de solicitações empilha, c
 
 Ao abrir o painel, o item escolhido continua à vista; ao fechar, o foco volta a ele. Textos longos quebram dentro da coluna, e mensagens preservam as quebras digitadas.
 
-`/indicadores` empilha, com 32px entre blocos: o botão de voltar no alto à esquerda, os contadores centrados e as pendências numa coluna centrada de até 672px, alinhada à esquerda. A mesma composição vale no celular, onde os contadores quebram em várias linhas.
+`/indicadores` empilha, com 32px entre blocos: o botão de voltar no alto à esquerda, os contadores centrados e, em colunas centradas de até 672px alinhadas à esquerda, as pendências e a avaliação da IA (só administrador). A mesma composição vale no celular, onde os contadores quebram em várias linhas.
 
 ## Elevation & Depth
 
@@ -456,13 +456,16 @@ A linha do chat, pequena e deitada: três estações de 14px ligadas por traços
 As estações são decorativas (`aria-hidden`); quem informa é o nome.
 
 ### Marca "Revisar classificação"
-Aparece sob o solicitante quando a classificação veio da contingência: contorno tracejado de 2px em Tinta, cantos de 4px, texto em Label small com triângulo de alerta de 16px (SVG, traço 2.5). Sem cor, para não competir com a prioridade nem com o departamento.
+Aparece sob o solicitante quando a classificação veio da contingência ou quando a mensagem tentou ditá-la: contorno tracejado de 2px em Tinta, cantos de 4px, texto em Label small com triângulo de alerta de 16px (SVG, traço 2.5). Sem cor, para não competir com a prioridade nem com o departamento.
 
 ### Painel de detalhe
 - **Moldura:** a partir de 1024px, borda de 2px em Cinza Trilho, cantos de 6px, 20px de padding; abaixo, sem moldura. Começa pelo botão secundário "Fechar" (X) ou "Voltar à lista" (seta).
-- **Ordem:** assunto em Detail title (recebe o foco), protocolo em 700, nome e data, cada um com ícone; mensagem; contatos como botões de símbolo lado a lado, a 12px; formulário de edição entre divisórias de 2px; resposta ao cliente, sugestão da IA, detalhes técnicos (só administrador) e histórico. Blocos a 24px.
+- **Ordem:** assunto em Detail title (recebe o foco), protocolo em 700, nome e data, cada um com ícone; mensagem; contatos como botões de símbolo lado a lado, a 12px; o aviso de revisão, quando houver; formulário de edição entre divisórias de 2px; resposta ao cliente, sugestão da IA, detalhes técnicos (só administrador) e histórico. Blocos a 24px.
 - **Seções:** título em 800 no tamanho do corpo, com ícone, 6px acima do conteúdo; pares termo e valor em duas colunas, termo em Cinza Texto.
 - **Salvar e transferir:** o botão principal, com ícone, fica inativo sem mudanças, vira "Transferir" quando o atendente vai perder a solicitação de vista, com o aviso em negrito antes dele, e confirma com "Alterações salvas." Depois de uma transferência, a explicação aparece em negrito no topo da lista e recebe o foco.
+
+### Aviso de revisão
+No detalhe de uma solicitação marcada: caixa com contorno tracejado de 2px em Tinta, cantos de 6px e 16px de padding, com 12px entre os blocos. Título "Revisar classificação" em 800 com o triângulo de 18px, uma frase que diz o motivo e o limite aplicado à prioridade, e o botão secundário "Confirmar classificação" com um visto. Sem cor, como a marca da lista. Some ao confirmar ou ao corrigir departamento ou prioridade; o histórico registra "Classificação confirmada".
 
 ### Linha e estações
 O componente de assinatura. Uma lista ordenada em que cada item tem um nome, uma estação e o trecho até a próxima.
@@ -486,6 +489,13 @@ Mostram só o que espera alguém: abertas e em andamento. As resolvidas ficam fo
 - **Vazio:** sem pendências, as duas seções dão lugar a "Nenhuma pendência no momento."
 
 Cada seção tem título em Title com ícone. Componente `dashboard/Pendencias`.
+
+### Avaliação da IA
+Seção dos indicadores, só para o administrador, com o mesmo título com ícone das pendências (`dashboard/Secao`). Componente `dashboard/AvaliacaoDaIA`.
+- **Cabeçalho:** data e modelo, e a contagem de casos, respondidos e falhas, em Caption em Cinza Texto.
+- **Métricas:** ícone e rótulo em 700 pequeno, número em 1.5rem 800 com algarismos tabulares e a fração em Cinza Texto, sem caixa e sem cor. Tempo médio e as três taxas em quatro colunas a partir de 640px, duas abaixo. Urgência em duas colunas (uma no celular), cada número com a frase que explica o falso positivo e o falso negativo.
+- **Tabela por departamento:** título como legenda da tabela, linhas divididas por 2px em Cinza Trilho, ponto de 12px e nome, números alinhados à direita. Abaixo de 640px o texto cai para 0.8125rem e os cabeçalhos quebram em duas linhas, sem rolagem lateral. Uma frase abaixo explica as duas colunas de erro.
+- **Estados:** sem relatório, "Nenhuma avaliação ainda." e o comando num bloco em Cinza Superfície; carregando em Cinza Texto; falha com aviso e "Tentar novamente".
 
 ### Placa do departamento
 A estação final alcançada vira uma faixa reta na cor do departamento, que avança 76px para a esquerda e 20px para a direita sobre a coluna, com anel branco sobre o ponto da linha, nome do departamento em Display e o rótulo da estação abaixo, ambos brancos. O contorno de foco dentro dela é branco. Protocolo, resposta e próxima ação ficam abaixo, sobre o branco.
