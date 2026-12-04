@@ -19,6 +19,17 @@ RESUMO = "/api/solicitacoes/resumo/"
 DEPARTAMENTOS = "/api/departamentos/"
 
 
+def como_json(item):
+    return {"id": item.id, "nome": item.nome, "slug": item.slug}
+
+
+def pendencias(retorno):
+    return [
+        (linha["departamento"]["slug"], linha["abertas"], linha["em_andamento"], linha["total"])
+        for linha in retorno.json()["por_departamento"]
+    ]
+
+
 def detalhe(item):
     return f"{LISTA}{item.pk}/"
 
@@ -353,6 +364,14 @@ class TestResumo:
             "por_status": {"aberta": 1, "em_andamento": 0, "resolvida": 1},
             "por_prioridade": {"baixa": 0, "media": 1, "alta": 0, "urgente": 1},
             "urgentes_pendentes": 1,
+            "por_departamento": [
+                {
+                    "departamento": como_json(departamento("financeiro")),
+                    "total": 2,
+                    "abertas": 1,
+                    "em_andamento": 0,
+                }
+            ],
         }
 
     def test_urgente_resolvida_nao_conta_como_pendente(self, admin):
@@ -371,6 +390,61 @@ class TestResumo:
         solicitacao("comercial")
 
         assert api_de(admin).get(RESUMO, {"departamento": "comercial"}).json()["total"] == 1
+
+
+class TestResumoPorDepartamento:
+    def test_conta_abertas_e_em_andamento_e_o_total_de_cada_um(self, admin):
+        solicitacao("financeiro")
+        solicitacao("financeiro")
+        solicitacao("financeiro", status="em_andamento")
+        solicitacao("financeiro", status="resolvida")
+        solicitacao("comercial", status="em_andamento")
+
+        assert pendencias(api_de(admin).get(RESUMO)) == [
+            ("financeiro", 2, 1, 4),
+            ("comercial", 0, 1, 1),
+        ]
+
+    def test_ordena_por_pendencias_e_desempata_pelo_nome(self, admin):
+        for _ in range(3):
+            solicitacao("comercial", status="resolvida")
+        solicitacao("suporte-tecnico")
+        solicitacao("ouvidoria")
+        solicitacao("financeiro")
+        solicitacao("financeiro", status="em_andamento")
+
+        ordem = [linha[0] for linha in pendencias(api_de(admin).get(RESUMO))]
+
+        # O total, cheio de resolvidas, não passa na frente de quem tem pendência
+        assert ordem == ["financeiro", "ouvidoria", "suporte-tecnico", "comercial"]
+
+    def test_departamento_sem_solicitacao_fica_de_fora(self, admin):
+        solicitacao("financeiro")
+
+        assert [linha[0] for linha in pendencias(api_de(admin).get(RESUMO))] == ["financeiro"]
+
+    def test_departamento_desativado_com_pendencia_continua_aparecendo(self, admin):
+        solicitacao("comercial")
+        comercial = departamento("comercial")
+        comercial.ativo = False
+        comercial.save()
+
+        assert pendencias(api_de(admin).get(RESUMO)) == [("comercial", 1, 0, 1)]
+
+    def test_atendente_so_ve_os_seus(self, ana):
+        solicitacao("financeiro")
+        solicitacao("comercial")
+
+        assert [linha[0] for linha in pendencias(api_de(ana).get(RESUMO))] == ["financeiro"]
+
+    def test_respeita_os_filtros(self, admin):
+        solicitacao("financeiro", prioridade="urgente")
+        solicitacao("financeiro", prioridade="baixa")
+        solicitacao("comercial", prioridade="baixa")
+
+        retorno = api_de(admin).get(RESUMO, {"prioridade": "urgente"})
+
+        assert pendencias(retorno) == [("financeiro", 1, 0, 1)]
 
 
 def test_lista_de_departamentos_ativos_para_transferencia(ana):

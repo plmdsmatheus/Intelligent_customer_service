@@ -48,8 +48,12 @@ async function abrirDashboard(
         total: 20,
         contingencia: 0,
         urgentes_pendentes: 19,
-        por_status: { aberta: 19 },
+        por_status: { aberta: 17, em_andamento: 9 },
         por_prioridade: {},
+        por_departamento: [
+          { departamento: D, total: 16, abertas: 9, em_andamento: 3 },
+          { departamento: FORA, total: 12, abertas: 4, em_andamento: 2 },
+        ],
       })
     }
     if (!id) {
@@ -515,3 +519,45 @@ for (const rota of ["/dashboard", "/dashboard?solicitacao=1"]) {
     expect(sobra).toBe(0)
   })
 }
+
+const regiao = (page: Page, nome: string) => page.getByRole("region", { name: nome })
+const largura = async (alvo: Locator) => (await alvo.boundingBox({ timeout: 2000 }))!.width
+
+for (const tela of [1440, 320]) {
+  test(`${tela}px: as barras têm o tamanho das quantidades`, async ({ page }) => {
+    await abrirDashboard(page, { largura: tela, rota: "/indicadores" })
+    const status = regiao(page, "Pendências por status")
+
+    const abertas = await largura(status.locator('[data-barra="aberta"]'))
+    const andamento = await largura(status.locator('[data-barra="em_andamento"]'))
+    expect(abertas).toBeGreaterThan(100)
+    expect(andamento / abertas).toBeCloseTo(9 / 17, 1)
+
+    const linhas = regiao(page, "Pendências por departamento").getByRole("listitem")
+    const trecho = (linha: number, status: string) =>
+      largura(linhas.nth(linha).locator(`[data-segmento="${status}"]`))
+    const [a1, e1] = [await trecho(0, "aberta"), await trecho(0, "em_andamento")]
+    const [a2, e2] = [await trecho(1, "aberta"), await trecho(1, "em_andamento")]
+    expect(a1 / e1).toBeCloseTo(3, 0)
+    // O departamento com o dobro de pendências tem a barra com o dobro do tamanho
+    expect((a1 + e1) / (a2 + e2)).toBeCloseTo(2, 0)
+    const sobra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(sobra).toBe(0)
+  })
+}
+
+test("as barras usam tinta e cinza, as mesmas do status", async ({ page }) => {
+  await abrirDashboard(page, { rota: "/indicadores" })
+  const linha = regiao(page, "Pendências por departamento").getByRole("listitem").first()
+  const aberta = linha.locator('[data-segmento="aberta"]')
+  await expect(aberta).toBeVisible({ timeout: 2000 })
+
+  const [a, e] = [await cores(aberta), await cores(linha.locator('[data-segmento="em_andamento"]'))]
+
+  expect(a.fundo.luz).toBeLessThan(0.1)
+  expect(e.fundo.luz).toBeGreaterThan(0.1)
+  expect(e.fundo.luz).toBeLessThan(0.5)
+  expect(e.fundo.croma).toBeLessThan(0.2)
+})

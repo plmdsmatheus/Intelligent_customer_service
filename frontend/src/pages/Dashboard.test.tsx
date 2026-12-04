@@ -42,6 +42,11 @@ const RESUMO = {
   por_status: { aberta: 17, em_andamento: 9, resolvida: 5 },
   por_prioridade: { baixa: 3, media: 15, alta: 11, urgente: 2 },
   urgentes_pendentes: 1,
+  por_departamento: [
+    { departamento: FINANCEIRO, total: 16, abertas: 9, em_andamento: 3 },
+    { departamento: COMERCIAL, total: 12, abertas: 4, em_andamento: 2 },
+    { departamento: { id: 3, nome: "Ouvidoria", slug: "ouvidoria" }, total: 3, abertas: 0, em_andamento: 0 },
+  ],
 }
 
 function json(corpo: unknown, status = 200) {
@@ -394,6 +399,65 @@ describe("ícones", () => {
     for (const nome of ["Departamento", "Prioridade", "Status"]) {
       comIcone(screen.getByText(nome, { selector: "label span" }))
     }
+  })
+})
+
+describe("barras de pendências", () => {
+  const regiao = async (nome: string) => within(await screen.findByRole("region", { name: nome }))
+
+  it("compara abertas e em andamento, sem as resolvidas", async () => {
+    abrir("/indicadores")
+
+    const status = await regiao("Pendências por status")
+
+    const barras = status.getAllByRole("listitem")
+    expect(barras).toHaveLength(2)
+    expect(barras[0]).toHaveTextContent(/Abertas.*17/)
+    expect(barras[1]).toHaveTextContent(/Em andamento.*9/)
+    expect(status.queryByText(/Resolvidas/)).not.toBeInTheDocument()
+  })
+
+  it("mostra por departamento a quantidade pendente e o percentual dele", async () => {
+    abrir("/indicadores")
+
+    const departamentos = await regiao("Pendências por departamento")
+
+    const linhas = departamentos.getAllByRole("listitem")
+    for (const [linha, nome, pendentes, percentual, divisao] of [
+      [linhas[0], "Financeiro", "12", "75%", "9 abertas, 3 em andamento"],
+      [linhas[1], "Comercial", "6", "50%", "4 abertas, 2 em andamento"],
+      [linhas[2], "Ouvidoria", "0", "0%", "0 abertas, 0 em andamento"],
+    ] as const) {
+      expect(linha).toHaveTextContent(nome)
+      expect(within(linha).getByText(pendentes, { exact: true })).toBeInTheDocument()
+      expect(linha).toHaveTextContent(percentual)
+      // O que a barra desenha também é dito por escrito
+      expect(linha).toHaveTextContent(divisao)
+      expect(linha).toHaveAttribute("data-departamento", nome.toLowerCase())
+    }
+    expect(linhas).toHaveLength(3)
+  })
+
+  it("explica as duas cores da barra e o que é o percentual", async () => {
+    abrir("/indicadores")
+
+    const departamentos = await regiao("Pendências por departamento")
+
+    expect(departamentos.getByText("Abertas", { exact: true })).toBeInTheDocument()
+    expect(departamentos.getByText("Em andamento", { exact: true })).toBeInTheDocument()
+    expect(departamentos.getByText(/% do departamento ainda pendente/)).toBeInTheDocument()
+  })
+
+  it("avisa quando não há pendência nenhuma", async () => {
+    resumo = async () =>
+      json({ ...RESUMO, por_status: { resolvida: 5 }, por_departamento: [] })
+    abrir("/indicadores")
+
+    expect(await screen.findByText("Nenhuma pendência no momento.")).toBeInTheDocument()
+    expect(
+      screen.queryByRole("region", { name: "Pendências por departamento" }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole("region", { name: "Contadores" })).toBeInTheDocument()
   })
 })
 
