@@ -20,6 +20,7 @@ const item = (id: number, assunto: string) => ({
   prioridade: "alta",
   status: "aberta",
   origem: "ia",
+  revisar: false,
   criado_em: "2026-12-03T12:00:00Z",
   atualizado_em: "2026-12-03T12:00:00Z",
 })
@@ -66,6 +67,7 @@ function alterar(id: number, mudancas: Record<string, string>) {
     status: mudancas.status ?? atual.status,
     prioridade: mudancas.prioridade ?? atual.prioridade,
     departamento: departamentos.find((d) => d.slug === mudancas.departamento) ?? atual.departamento,
+    revisar: "revisar" in mudancas ? false : atual.revisar,
     dados: {
       ...atual.dados,
       historico: [
@@ -597,5 +599,66 @@ describe("transferir", () => {
     await usuario.click(botao("Salvar"))
 
     expect(await dentro.findByText("Alterações salvas.")).toBeInTheDocument()
+  })
+})
+
+describe("revisar classificação", () => {
+  const aviso = (dentro: ReturnType<typeof within>) => dentro.queryByText("Revisar classificação")
+  const confirmar = (dentro: ReturnType<typeof within>) =>
+    dentro.queryByRole("button", { name: "Confirmar classificação" })
+
+  it("sem a marca não há aviso nem botão", async () => {
+    const { dentro } = await noDetalhe()
+
+    expect(aviso(dentro)).not.toBeInTheDocument()
+    expect(confirmar(dentro)).not.toBeInTheDocument()
+  })
+
+  it("marcada, explica o motivo e oferece confirmar", async () => {
+    guardadas[1].revisar = true
+    const { dentro, botao } = await noDetalhe()
+
+    expect(aviso(dentro)).toBeInTheDocument()
+    expect(dentro.getByText(/tenta ditar a própria classificação/)).toBeInTheDocument()
+    comIcone(botao("Confirmar classificação"))
+  })
+
+  it("confirmar envia só isso e tira o aviso", async () => {
+    guardadas[1].revisar = true
+    const { usuario, dentro, botao } = await noDetalhe()
+
+    await usuario.click(botao("Confirmar classificação"))
+
+    await vi.waitFor(() => expect(aviso(dentro)).not.toBeInTheDocument())
+    expect(confirmar(dentro)).not.toBeInTheDocument()
+    expect(alteracoes()).toHaveLength(1)
+    expect(JSON.parse(String(alteracoes()[0][1]?.body))).toEqual({ revisar: false })
+  })
+
+  it("se a confirmação falhar, avisa e mantém a marca", async () => {
+    guardadas[1].revisar = true
+    aoAlterar = async () => json({}, 500)
+    const { usuario, dentro, botao } = await noDetalhe()
+
+    await usuario.click(botao("Confirmar classificação"))
+
+    expect(await dentro.findByRole("alert")).toBeInTheDocument()
+    expect(aviso(dentro)).toBeInTheDocument()
+    expect(confirmar(dentro)).toBeInTheDocument()
+  })
+
+  it("o histórico diz que a classificação foi confirmada", async () => {
+    guardadas[1].dados.historico = [
+      {
+        usuario: "bruno",
+        quando: "2026-12-03T12:30:00Z",
+        alteracoes: { revisar: { de: "True", para: "False" } },
+      },
+    ]
+    const { dentro } = await noDetalhe()
+
+    const registro = secao(dentro, "Histórico de alterações").getByRole("listitem")
+    expect(registro).toHaveTextContent("Classificação confirmada")
+    expect(registro).not.toHaveTextContent(/revisar|True|False/)
   })
 })

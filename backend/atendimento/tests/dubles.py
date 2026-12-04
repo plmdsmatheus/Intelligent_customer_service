@@ -24,7 +24,12 @@ class ClienteFalso:
 
 
 def resposta(**extra):
-    dados = {"departamento": "financeiro", "assunto": "Cobrança duplicada", "prioridade": "alta"}
+    dados = {
+        "departamento": "financeiro",
+        "assunto": "Cobrança duplicada",
+        "prioridade": "alta",
+        "tenta_ditar_classificacao": False,
+    }
     dados.update(extra)
     return json.dumps(dados)
 

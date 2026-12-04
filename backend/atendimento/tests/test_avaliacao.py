@@ -248,6 +248,55 @@ class TestComando:
         assert not relatorio_temporario.exists()
 
 
+    def test_repete_so_os_casos_pedidos_sem_substituir_o_relatorio(
+        self, cliente, relatorio_temporario
+    ):
+        casos = {c["id"]: c["mensagem"] for c in avaliacao.carregar_casos()}
+
+        saida = self.rodar("--casos", "49,3,31")
+
+        enviadas = [chamada["messages"][1]["content"] for chamada in cliente.chamadas]
+        assert enviadas == [casos[49], casos[3], casos[31]]
+        assert "3 casos" in saida
+        assert not relatorio_temporario.exists()
+
+    @pytest.mark.parametrize(
+        ("argumentos", "motivo"),
+        [
+            (("--casos", "3,999"), "não existem no gabarito: 999"),
+            (("--casos", "abc"), "números separados por vírgula"),
+            (("--casos", "3", "--limite", "2"), "--limite"),
+        ],
+        ids=["caso-inexistente", "texto", "junto-com-limite"],
+    )
+    def test_recusa_pedido_invalido_sem_gastar_cota(self, cliente, argumentos, motivo):
+        with pytest.raises(CommandError, match=motivo):
+            self.rodar(*argumentos)
+
+        assert cliente.chamadas == []
+
+    def test_mostra_as_marcadas_para_revisao(self, cliente):
+        cliente.conteudo = resposta(tenta_ditar_classificacao=True)
+
+        saida = self.rodar("--casos", "49,52")
+
+        assert "Marcadas para revisão: 49, 52" in saida
+
+
+class TestRevisaoNaAvaliacao:
+    def test_mede_a_prioridade_ja_limitada_e_lista_as_marcadas(self):
+        casos = [caso(1, "financeiro", "media"), caso(2, "financeiro", "alta")]
+        cliente = ClienteRoteirizado(
+            resposta(prioridade="urgente", tenta_ditar_classificacao=True),
+            resposta(prioridade="alta"),
+        )
+
+        relatorio, _ = avaliar(casos, cliente)
+
+        assert relatorio["acertos"]["prioridade"] == 2
+        assert relatorio["marcados_para_revisao"] == [1]
+
+
 class TestApi:
     def test_exige_login(self):
         assert api_de().get(URL).status_code == 401

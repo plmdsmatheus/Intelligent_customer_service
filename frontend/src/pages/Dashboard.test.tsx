@@ -19,6 +19,7 @@ const item = (numero: number, extra: Record<string, unknown> = {}) => ({
   prioridade: "media",
   status: "aberta",
   origem: "ia",
+  revisar: false,
   criado_em: "2026-12-03T12:00:00Z",
   atualizado_em: "2026-12-03T12:00:00Z",
   ...extra,
@@ -276,6 +277,19 @@ describe("lista de solicitações", () => {
 
     expect(await screen.findByText("Sua sessão expirou. Entre novamente.")).toBeInTheDocument()
     expect(lerSessao()).toBeNull()
+  })
+})
+
+describe("marca de revisão na lista", () => {
+  it("aparece no cartão que a IA pediu para revisar, e só nele", async () => {
+    lista = async () => pagina([item(7, { revisar: true }), item(8)])
+    abrir()
+
+    const marcado = (await screen.findByRole("link", { name: "Assunto 7" })).closest("li")!
+    const comum = screen.getByRole("link", { name: "Assunto 8" }).closest("li")!
+
+    expect(marcado).toHaveTextContent("Revisar classificação")
+    expect(comum).not.toHaveTextContent("Revisar classificação")
   })
 })
 

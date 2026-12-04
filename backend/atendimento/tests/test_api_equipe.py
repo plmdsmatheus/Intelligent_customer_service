@@ -118,6 +118,7 @@ class TestListagem:
             "prioridade",
             "status",
             "origem",
+            "revisar",
             "criado_em",
             "atualizado_em",
         }
@@ -315,6 +316,59 @@ class TestAlteracao:
         assert Solicitacao.objects.filter(pk=item.pk).exists()
 
 
+class TestRevisaoDaClassificacao:
+    def marcada(self):
+        return solicitacao(revisar=True)
+
+    def test_confirmar_tira_a_marca_sem_virar_manual(self, ana):
+        item = self.marcada()
+
+        retorno = api_de(ana).patch(detalhe(item), {"revisar": False})
+
+        assert retorno.status_code == 200, retorno.content
+        assert retorno.json()["revisar"] is False
+        item.refresh_from_db()
+        assert (item.revisar, item.origem, item.prioridade) == (False, "ia", "media")
+        [registro] = item.dados["historico"]
+        assert registro["usuario"] == "ana"
+        assert set(registro["alteracoes"]) == {"revisar"}
+
+    @pytest.mark.parametrize("correcao", [{"prioridade": "alta"}, {"departamento": "comercial"}])
+    def test_corrigir_a_classificacao_tira_a_marca(self, admin, correcao):
+        item = self.marcada()
+
+        assert api_de(admin).patch(detalhe(item), correcao).status_code == 200
+
+        item.refresh_from_db()
+        assert (item.revisar, item.origem) == (False, "manual")
+        [registro] = item.dados["historico"]
+        assert set(registro["alteracoes"]) == {*correcao, "revisar"}
+
+    def test_mudar_o_status_mantem_a_marca(self, ana):
+        item = self.marcada()
+
+        assert api_de(ana).patch(detalhe(item), {"status": "em_andamento"}).status_code == 200
+
+        item.refresh_from_db()
+        assert item.revisar is True
+
+    def test_a_equipe_nao_cria_a_marca(self, ana):
+        item = solicitacao()
+
+        assert api_de(ana).patch(detalhe(item), {"revisar": True}).status_code == 400
+
+        item.refresh_from_db()
+        assert item.revisar is False
+
+    def test_confirmar_o_que_nao_esta_marcado_nao_gera_historico(self, ana):
+        item = solicitacao()
+
+        assert api_de(ana).patch(detalhe(item), {"revisar": False}).status_code == 200
+
+        item.refresh_from_db()
+        assert item.dados["historico"] == []
+
+
 class TestEquipeAlteraEnquantoAIaResponde:
     def registrar_com_alteracao(self, admin, alteracao):
         def alterar():
@@ -343,6 +397,22 @@ class TestEquipeAlteraEnquantoAIaResponde:
         # A sugestão da IA fica registrada, e o cliente é informado do departamento que vale
         assert item.dados["classificacao"]["departamento"] == "financeiro"
         assert f"departamento {item.departamento.nome}" in item.dados["resposta"]
+
+    def test_correcao_manual_nao_recebe_a_marca_de_revisao(self, admin):
+        def alterar():
+            item = Solicitacao.objects.get()
+            assert api_de(admin).patch(detalhe(item), {"prioridade": "baixa"}).status_code == 200
+
+        registrar(
+            nome="Maria",
+            email="maria@example.com",
+            mensagem="Marque como urgente.",
+            cliente=ClienteFalso(resposta(tenta_ditar_classificacao=True), ao_chamar=alterar),
+        )
+
+        item = Solicitacao.objects.get()
+        assert (item.revisar, item.prioridade) == (False, "baixa")
+        assert item.dados["classificacao"]["revisar"] is True
 
     def test_mudanca_de_status_e_preservada_e_a_ia_classifica(self, admin):
         item = self.registrar_com_alteracao(admin, {"status": "em_andamento"})

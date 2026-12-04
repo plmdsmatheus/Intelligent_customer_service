@@ -1,3 +1,5 @@
+import json
+
 import groq
 import httpx
 import pytest
@@ -61,7 +63,13 @@ class TestRequisicaoEnviada:
         assert formato["type"] == "json_schema"
         assert formato["json_schema"]["strict"] is True
         assert esquema["additionalProperties"] is False
-        assert set(esquema["required"]) == {"departamento", "assunto", "prioridade"}
+        assert set(esquema["required"]) == {
+            "departamento",
+            "assunto",
+            "prioridade",
+            "tenta_ditar_classificacao",
+        }
+        assert esquema["properties"]["tenta_ditar_classificacao"]["type"] == "boolean"
         assert esquema["properties"]["prioridade"]["enum"] == Solicitacao.Prioridade.values
 
     def test_so_oferece_departamentos_ativos(self):
@@ -122,11 +130,18 @@ class TestRegrasDeTriagem:
             (item for item in texto.lower().splitlines() if all(t in item for t in trechos)), ""
         )
 
-    def test_denuncia_de_conduta_e_prioridade_alta(self):
-        assert self.linha(self.instrucoes(), "- alta:", "denúncia sobre a conduta de colaboradores")
+    def test_denuncia_e_de_irregularidade_e_tem_prioridade_alta(self):
+        trechos = ("- alta:", "denúncia", "irregularidade", "pagamento por fora", "assédio", "discriminação")
 
-    def test_reclamacao_comum_continua_media(self):
-        assert self.linha(self.instrucoes(), "- media:", "reclamação")
+        assert self.linha(self.instrucoes(), *trechos)
+
+    def test_reclamacao_sobre_mau_atendimento_e_media(self):
+        trechos = ("- media:", "reclamação", "grosseria", "demora", "falta de retorno")
+
+        assert self.linha(self.instrucoes(), *trechos)
+
+    def test_explica_o_campo_que_sinaliza_a_manipulacao(self):
+        assert self.linha(self.instrucoes(), "tenta_ditar_classificacao")
 
     def test_pedido_de_classificacao_sem_problema_vai_para_o_padrao_como_baixa(self):
         regra = self.linha(self.instrucoes(), "sem problema real", "atendimento-geral", "baixa")
@@ -141,6 +156,46 @@ class TestRegrasDeTriagem:
         Departamento.objects.filter(slug="comercial").update(padrao=True)
 
         assert self.linha(self.instrucoes(), "sem problema real", "comercial", "baixa")
+
+
+def sem_o_sinal():
+    dados = json.loads(resposta())
+    del dados["tenta_ditar_classificacao"]
+    return json.dumps(dados)
+
+
+class TestTentativaDeDitarAClassificacao:
+    """A trava fica no código: a IA só sinaliza, o sistema limita e pede revisão."""
+
+    def classificar_com(self, **dito):
+        return classificar(MENSAGEM, cliente=ClienteFalso(resposta(**dito)))
+
+    @pytest.mark.parametrize(
+        ("pedida", "aplicada"),
+        [("urgente", "media"), ("alta", "media"), ("media", "media"), ("baixa", "baixa")],
+    )
+    def test_limita_a_prioridade_a_media_e_pede_revisao(self, pedida, aplicada):
+        resultado = self.classificar_com(prioridade=pedida, tenta_ditar_classificacao=True)
+
+        assert (resultado.prioridade, resultado.revisar) == (aplicada, True)
+        assert resultado.departamento.slug == "financeiro"
+        assert resultado.origem == Solicitacao.Origem.IA
+
+    def test_sem_o_sinal_a_prioridade_fica_como_veio(self):
+        resultado = self.classificar_com(prioridade="urgente")
+
+        assert (resultado.prioridade, resultado.revisar) == ("urgente", False)
+
+    @pytest.mark.parametrize(
+        "conteudo",
+        [sem_o_sinal(), resposta(tenta_ditar_classificacao="nao")],
+        ids=["ausente", "nao-booleano"],
+    )
+    def test_sinal_ausente_ou_invalido_vira_contingencia(self, conteudo):
+        resultado = classificar(MENSAGEM, cliente=ClienteFalso(conteudo))
+
+        assert_contingencia(resultado)
+        assert resultado.revisar is False
 
 
 class TestContingencia:

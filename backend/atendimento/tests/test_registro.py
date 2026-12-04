@@ -194,3 +194,24 @@ class TestGravaAntesDeChamarAIa:
         assert salva.departamento.slug == "financeiro"
         assert salva.origem == Solicitacao.Origem.IA
         assert "departamento Financeiro" in salva.dados["resposta"]
+
+
+class TestRevisao:
+    def test_tentativa_de_ditar_a_classificacao_fica_marcada(self):
+        cliente = ClienteFalso(resposta(prioridade="urgente", tenta_ditar_classificacao=True))
+
+        item = Solicitacao.objects.get(pk=registrar_exemplo(cliente).pk)
+
+        assert (item.revisar, item.prioridade) == (True, "media")
+        assert item.dados["classificacao"]["revisar"] is True
+
+    def test_classificacao_comum_nao_e_marcada(self):
+        item = Solicitacao.objects.get(pk=registrar_exemplo().pk)
+
+        assert item.revisar is False
+        assert item.dados["classificacao"]["revisar"] is False
+
+    def test_contingencia_nao_e_marcada(self):
+        item = registrar_exemplo(ClienteFalso(erro=TimeoutError("lento")))
+
+        assert Solicitacao.objects.get(pk=item.pk).revisar is False
