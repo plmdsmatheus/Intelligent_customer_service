@@ -64,7 +64,7 @@ export function Lista({ itens, aberta, enderecoDe }: Props) {
             <p className="text-sm break-words text-muted-foreground">
               {item.nome}
               {SEPARADOR}
-              <span className="tabular-nums">{item.protocolo}</span>
+              <span className="whitespace-nowrap tabular-nums">{item.protocolo}</span>
             </p>
             {item.origem === "contingencia" && (
               <p className="mt-1 inline-flex items-center gap-1.5 rounded border-2 border-dashed border-foreground px-2 py-0.5 text-sm font-bold">

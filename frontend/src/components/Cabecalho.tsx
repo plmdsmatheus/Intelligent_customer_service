@@ -28,7 +28,8 @@ export function Cabecalho(props: Props) {
           <div
             className={cn(
               "flex gap-4",
-              centralizado ? "flex-col items-center" : "items-start justify-between",
+              // Recuo igual dos dois lados: o título fica no centro sem passar sob a ação
+              centralizado ? "flex-col items-center px-12 sm:px-24" : "items-start justify-between",
             )}
           >
             <div>
