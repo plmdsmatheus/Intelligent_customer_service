@@ -1,6 +1,6 @@
 # Atendimento Inteligente
 
-Sistema de triagem de atendimento para um serviço web vendido por assinatura (software de gestão). O assinante escreve num chat, uma IA classifica a mensagem em **departamento, assunto e prioridade**, a solicitação é gravada e o cliente recebe um protocolo com o nome do departamento que fará contato. A equipe acompanha tudo num painel com login.
+Sistema de triagem de atendimento para empresas que prestam um serviço web. A pessoa atendida escreve num chat, uma IA classifica a mensagem em **departamento, assunto e prioridade**, a solicitação é gravada e o cliente recebe um protocolo com o nome do departamento que fará contato. A equipe acompanha tudo num painel com login.
 
 > A classificação é automática, mas **não é um ponto de falha**: a solicitação é gravada antes da chamada à IA. Se a IA não responder, ela segue para triagem manual.
 
@@ -18,12 +18,13 @@ Sistema de triagem de atendimento para um serviço web vendido por assinatura (s
 - [Decisões técnicas](#decisões-técnicas)
 - [Limitações conhecidas](#limitações-conhecidas)
 - [Estrutura do projeto](#estrutura-do-projeto)
+- [Licença](#licença)
 
 ## O que o sistema faz
 
 | Tela | Endereço | Quem usa | O que oferece |
 |---|---|---|---|
-| Chat | `/` | Assinante, sem login | Pede nome, e-mail **ou** telefone e a mensagem; mostra protocolo, departamento e a resposta padrão |
+| Chat | `/` | Quem pede atendimento, sem login | Pede nome, e-mail **ou** telefone e a mensagem; mostra protocolo, departamento e a resposta padrão |
 | Login | `/login` | Equipe | Entrada com usuário e senha |
 | Solicitações | `/dashboard` | Equipe | Lista por urgência, filtros, detalhe, mudança de status, correção e transferência, contatos do cliente (e-mail, ligação, WhatsApp) e histórico |
 | Indicadores | `/indicadores` | Equipe | Contadores, pendências por status e por departamento; para o administrador, a avaliação da IA |
@@ -304,7 +305,7 @@ As decisões visuais estão em [`DESIGN.md`](DESIGN.md) e o contexto do produto 
 - Vazamento de dados descrito sem essa palavra pode ficar como prioridade média (caso 3). **A equipe não deve tratar a prioridade como garantia.**
 - Sugestões e elogios podem cair em Atendimento Geral.
 - Cota do plano gratuito da Groq. Em caso de limite (erro 429), a nova tentativa pode fazer o cliente esperar mais de 60 s.
-- A mensagem é processada fora do Brasil (EUA) e **pode conter dados pessoais** escritos pelo próprio cliente. Antes de produção, revisar os termos da Groq e a LGPD com o cliente.
+- A mensagem é processada fora do Brasil (EUA) e **pode conter dados pessoais** escritos pelo próprio cliente. Antes de produção, revisar os termos da Groq e a adequação à LGPD.
 - Cada execução completa da avaliação substitui o relatório anterior: não há histórico.
 
 **Funcionalidade**
@@ -327,7 +328,7 @@ As decisões visuais estão em [`DESIGN.md`](DESIGN.md) e o contexto do produto 
 ## Estrutura do projeto
 
 ```
-docker-compose.yml  .env.example  README.md  PRODUCT.md  DESIGN.md
+docker-compose.yml  .env.example  README.md  PRODUCT.md  DESIGN.md  LICENSE
 backend/
   config/                    configurações e rotas
   atendimento/
@@ -347,3 +348,9 @@ frontend/
   src/lib/                   API, sessão, cores e textos
   e2e/                       testes Playwright
 ```
+
+## Licença
+
+Distribuído sob a licença [Apache 2.0](LICENSE). Copyright 2026 Matheus Duarte.
+
+As dependências mantêm as próprias licenças.
