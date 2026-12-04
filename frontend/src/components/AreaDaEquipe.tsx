@@ -1,3 +1,4 @@
+import { LogOut, RotateCcw } from "lucide-react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import type { ReactNode } from "react"
 import { Navigate, useLocation, useNavigate } from "react-router"
@@ -54,9 +55,10 @@ export function AreaDaEquipe({ titulo, eu, erros, children }: Props) {
           <button
             type="button"
             onClick={sair}
-            className="min-h-11 shrink-0 rounded-md border-2 border-background px-3 font-bold sm:px-4 hover:bg-background hover:text-foreground focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-background"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md border-2 border-background font-bold sm:px-4 hover:bg-background hover:text-foreground focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-background"
           >
-            Sair
+            <LogOut aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
+            <span className="max-sm:sr-only">Sair</span>
           </button>
         }
       >
@@ -70,6 +72,7 @@ export function AreaDaEquipe({ titulo, eu, erros, children }: Props) {
           <div className="mx-auto max-w-sm space-y-3 text-center">
             <Aviso>Não foi possível carregar seus dados.</Aviso>
             <button type="button" className={BOTAO_SECUNDARIO} onClick={() => eu.refetch()}>
+              <RotateCcw aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
               Tentar novamente
             </button>
           </div>

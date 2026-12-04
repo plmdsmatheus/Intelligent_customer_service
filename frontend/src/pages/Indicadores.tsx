@@ -1,9 +1,11 @@
+import { ArrowLeft, RotateCcw } from "lucide-react"
 import { Link } from "react-router"
 import { AreaDaEquipe, useAtendente } from "@/components/AreaDaEquipe"
 import { Aviso } from "@/components/chat/controles"
 import { Contadores } from "@/components/dashboard/Contadores"
 import { BOTAO_SECUNDARIO } from "@/components/dashboard/estilos"
 import { useResumo } from "@/lib/consultas"
+import { cn } from "@/lib/utils"
 
 export function Indicadores() {
   const eu = useAtendente()
@@ -12,7 +14,11 @@ export function Indicadores() {
   return (
     <AreaDaEquipe titulo="Indicadores" eu={eu} erros={[resumo.error]}>
       {() => (
-        <div className="flex flex-col items-center gap-8 pt-2 text-center">
+        <div className="flex flex-col items-center gap-8 text-center">
+          <Link to="/dashboard" className={cn(BOTAO_SECUNDARIO, "self-start")}>
+            <ArrowLeft aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
+            Voltar às solicitações
+          </Link>
           {resumo.data ? (
             <>
               {resumo.error && <Aviso>Não foi possível atualizar. Mostrando os últimos dados.</Aviso>}
@@ -22,6 +28,7 @@ export function Indicadores() {
             <div className="space-y-3">
               <Aviso>Não foi possível carregar os indicadores.</Aviso>
               <button type="button" className={BOTAO_SECUNDARIO} onClick={() => resumo.refetch()}>
+                <RotateCcw aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
                 Tentar novamente
               </button>
             </div>
@@ -30,12 +37,6 @@ export function Indicadores() {
               Carregando os indicadores.
             </p>
           )}
-          <Link
-            to="/dashboard"
-            className="rounded py-1 font-bold text-primary underline underline-offset-4 hover:text-primary-forte focus-visible:outline-3 focus-visible:outline-primary"
-          >
-            Ver solicitações
-          </Link>
         </div>
       )}
     </AreaDaEquipe>

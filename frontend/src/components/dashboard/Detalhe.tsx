@@ -1,9 +1,10 @@
-import { Mail, Phone } from "lucide-react"
+import { ArrowLeft, ArrowRightLeft, Bot, Calendar, Hash, History, Mail, Phone, Reply, RotateCcw, Save, User, Wrench, X, type LucideIcon } from "lucide-react"
 import { useCallback, useId, useState, type FormEvent, type ReactNode } from "react"
 import { Aviso, Botao } from "@/components/chat/controles"
 import { BOTAO_DE_ICONE, Dica } from "@/components/Dica"
 import { IconeWhatsApp } from "@/components/IconeWhatsApp"
 import { BOTAO_SECUNDARIO, SELETOR } from "@/components/dashboard/estilos"
+import { RotuloDoCampo } from "@/components/dashboard/RotuloDoCampo"
 import { saiuDoAlcance, vaiPerderDeVista, type useDetalhe } from "@/components/dashboard/useDetalhe"
 import { formatarData } from "@/lib/datas"
 import { COR_NEUTRA, corDoDepartamento } from "@/lib/departamentos"
@@ -40,6 +41,7 @@ export function Detalhe({ aoFechar, ...painel }: Painel & { aoFechar: () => void
         <div className="space-y-3">
           <Aviso>Não foi possível abrir a solicitação.</Aviso>
           <button type="button" className={BOTAO_SECUNDARIO} onClick={() => detalhe.refetch()}>
+            <RotateCcw aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
             Tentar novamente
           </button>
         </div>
@@ -59,8 +61,14 @@ export function Detalhe({ aoFechar, ...painel }: Painel & { aoFechar: () => void
       className="min-w-0 space-y-5 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:rounded-md lg:border-2 lg:border-trilho lg:p-5"
     >
       <button type="button" className={BOTAO_SECUNDARIO} onClick={aoFechar}>
-        <span className="lg:hidden">Voltar à lista</span>
-        <span className="max-lg:hidden">Fechar</span>
+        <span className="inline-flex items-center gap-2 lg:hidden">
+          <ArrowLeft aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
+          Voltar à lista
+        </span>
+        <span className="inline-flex items-center gap-2 max-lg:hidden">
+          <X aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
+          Fechar
+        </span>
       </button>
       {conteudo()}
     </section>
@@ -89,9 +97,16 @@ function Conteudo({ item, usuario, ...painel }: Painel & { item: Detalhada }) {
         >
           {item.assunto}
         </h2>
-        <p className="font-bold tabular-nums">{item.protocolo}</p>
-        <p className="break-words">{item.nome}</p>
+        <p className="flex items-center gap-2 font-bold tabular-nums">
+          <Hash aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.25} />
+          {item.protocolo}
+        </p>
+        <p className="flex items-center gap-2 break-words">
+          <User aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.25} />
+          {item.nome}
+        </p>
         <p className="text-sm text-muted-foreground">
+          <Calendar aria-hidden="true" className="mr-2 inline size-4 align-[-3px]" strokeWidth={2.25} />
           Recebida em <time dateTime={item.criado_em}>{formatarData(item.criado_em)}</time>
         </p>
       </div>
@@ -128,13 +143,13 @@ function Conteudo({ item, usuario, ...painel }: Painel & { item: Detalhada }) {
       <Edicao item={item} usuario={usuario} {...painel} />
 
       {resposta && (
-        <Secao titulo="Resposta ao cliente">
+        <Secao titulo="Resposta ao cliente" simbolo={Reply}>
           <p className="break-words">{resposta}</p>
         </Secao>
       )}
 
       {classificacao && (
-        <Secao titulo="Sugestão da IA">
+        <Secao titulo="Sugestão da IA" simbolo={Bot}>
           {classificacao.origem === "contingencia" ? (
             <p>A IA não classificou esta solicitação.</p>
           ) : (
@@ -149,7 +164,7 @@ function Conteudo({ item, usuario, ...painel }: Painel & { item: Detalhada }) {
       )}
 
       {usuario.admin && classificacao && (
-        <Secao titulo="Detalhes técnicos">
+        <Secao titulo="Detalhes técnicos" simbolo={Wrench}>
           <Pares
             pares={[
               ["Modelo", classificacao.modelo],
@@ -160,7 +175,7 @@ function Conteudo({ item, usuario, ...painel }: Painel & { item: Detalhada }) {
         </Secao>
       )}
 
-      <Secao titulo="Histórico de alterações">
+      <Secao titulo="Histórico de alterações" simbolo={History}>
         {historico.length ? (
           <ol>
             {historico.map((registro, indice) => {
@@ -261,7 +276,7 @@ function Edicao({ item, usuario, departamentos, envio, salvar }: Painel & { item
     <form onSubmit={enviar} className="space-y-3 border-y-2 border-trilho py-5">
       {campos.map(([nome, titulo, valores]) => (
         <label key={nome} className="flex flex-col gap-1">
-          <span className="text-sm font-bold">{titulo}</span>
+          <RotuloDoCampo campo={nome}>{titulo}</RotuloDoCampo>
           <select
             value={escolhas[nome] ?? atuais[nome]}
             onChange={(e) => {
@@ -288,6 +303,11 @@ function Edicao({ item, usuario, departamentos, envio, salvar }: Painel & { item
         // Sem nada a salvar o botão parece inativo; o cinza cheio fica só para "Salvando…"
         className={cn(!mudou && !envio.isPending && INATIVO)}
       >
+        {transferencia ? (
+          <ArrowRightLeft aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.25} />
+        ) : (
+          <Save aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.25} />
+        )}
         {rotulo()}
       </Botao>
       <p role="status" className="font-bold">
@@ -297,11 +317,13 @@ function Edicao({ item, usuario, departamentos, envio, salvar }: Painel & { item
   )
 }
 
-function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Secao(props: { titulo: string; simbolo: LucideIcon; children: ReactNode }) {
+  const { titulo, simbolo: Simbolo, children } = props
   const id = useId()
   return (
     <div role="group" aria-labelledby={id} className="space-y-1.5">
-      <h3 id={id} className="font-extrabold">
+      <h3 id={id} className="flex items-center gap-2 font-extrabold">
+        <Simbolo aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
         {titulo}
       </h3>
       {children}

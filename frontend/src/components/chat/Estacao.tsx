@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react"
 import type { ReactNode, Ref } from "react"
 import { cn } from "@/lib/utils"
 
@@ -5,6 +6,7 @@ export type Situacao = "feita" | "atual" | "adiante"
 
 type Props = {
   titulo: string
+  simbolo: LucideIcon
   situacao: Situacao
   /** Trecho da linha que desce desta estação até a próxima. */
   trecho?: "percorrido" | "adiante" | "chegando" | "nenhum"
@@ -19,17 +21,18 @@ type Props = {
 }
 
 export function Estacao(props: Props) {
-  const { titulo, situacao, trecho = "nenhum", corDoTrecho, terminal } = props
+  const { titulo, simbolo: Simbolo, situacao, trecho = "nenhum", corDoTrecho, terminal } = props
 
   const nomeDaEstacao = (
     <h2
       className={cn(
-        "text-xl leading-tight font-extrabold",
+        "flex items-center gap-2 text-xl leading-tight font-extrabold",
         situacao === "adiante" && "text-muted-foreground",
         // Sobre a cor da linha, texto grande e em negrito para manter o contraste
-        terminal && "font-bold",
+        terminal && "text-lg font-bold",
       )}
     >
+      <Simbolo aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.25} />
       {titulo}
     </h2>
   )

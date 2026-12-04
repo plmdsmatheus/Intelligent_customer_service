@@ -247,9 +247,15 @@ test("no celular, o cabeçalho é baixo, centralizado e sem sobreposição", asy
 /** Em quantas linhas o texto do elemento foi desenhado. */
 function linhasDesenhadas(alvo: Locator) {
   return alvo.evaluate((el) => {
-    const trecho = document.createRange()
-    trecho.selectNodeContents(el)
-    return new Set([...trecho.getClientRects()].map((r) => Math.round(r.top))).size
+    // Só o texto: um ícone ao lado tem outro topo sem que haja quebra
+    const topos = [...el.childNodes]
+      .filter((no) => no.nodeType === Node.TEXT_NODE)
+      .flatMap((no) => {
+        const trecho = document.createRange()
+        trecho.selectNodeContents(no)
+        return [...trecho.getClientRects()].map((r) => Math.round(r.top))
+      })
+    return new Set(topos).size
   })
 }
 

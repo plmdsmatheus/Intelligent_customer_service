@@ -32,7 +32,6 @@
   --sinal-alta: #f97316;
   --sinal-media: #facc15;
   --sinal-baixa: #15803d;
-  --resolvida: #e4e7ec;
 }
 
 @theme inline {
@@ -42,7 +41,6 @@
   --color-sinal-alta: var(--sinal-alta);
   --color-sinal-media: var(--sinal-media);
   --color-sinal-baixa: var(--sinal-baixa);
-  --color-resolvida: var(--resolvida);
   --color-primary-claro: var(--primary-claro);
   --color-borda-campo: var(--borda-campo);
   --color-trilho: var(--trilho);

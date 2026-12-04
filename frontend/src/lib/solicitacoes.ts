@@ -1,5 +1,4 @@
 import type { Usuario } from "@/lib/equipe"
-import { SEPARADOR } from "@/lib/texto"
 
 export const PRIORIDADES = { urgente: "Urgente", alta: "Alta", media: "Média", baixa: "Baixa" }
 export const STATUS = { aberta: "Aberta", em_andamento: "Em andamento", resolvida: "Resolvida" }
@@ -63,12 +62,13 @@ export type Resumo = {
 export const departamentosFiltraveis = (usuario: Usuario) =>
   usuario.admin || usuario.departamentos.length > 1 ? usuario.departamentos : []
 
-export function resumoEmUmaLinha(resumo: Resumo) {
+/** O resumo do topo: quantas estão abertas e quantas urgentes ainda pendem. */
+export function partesDoResumo(resumo: Resumo): [aberta: string, urgente: string] {
   const contar = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
   return [
     contar(resumo.por_status.aberta ?? 0, "aberta", "abertas"),
     contar(resumo.urgentes_pendentes, "urgente", "urgentes"),
-  ].join(SEPARADOR)
+  ]
 }
 
 export type Filtros = { departamento: string; prioridade: string; status: string }

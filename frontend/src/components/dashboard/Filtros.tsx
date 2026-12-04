@@ -1,4 +1,6 @@
+import { FilterX } from "lucide-react"
 import { BOTAO_SECUNDARIO, SELETOR } from "@/components/dashboard/estilos"
+import { RotuloDoCampo } from "@/components/dashboard/RotuloDoCampo"
 import {
   PRIORIDADES,
   SEM_FILTROS,
@@ -27,7 +29,7 @@ export function Filtros({ valores, departamentos, aoMudar }: Props) {
         .filter(([nome]) => nome !== "departamento" || departamentos.length > 0)
         .map(([nome, rotulo, todos, opcoes]) => (
         <label key={nome} className="flex min-w-40 flex-1 flex-col gap-1 sm:flex-none">
-          <span className="text-sm font-bold">{rotulo}</span>
+          <RotuloDoCampo campo={nome}>{rotulo}</RotuloDoCampo>
           <select
             value={valores[nome]}
             onChange={(e) => aoMudar({ ...valores, [nome]: e.target.value })}
@@ -44,6 +46,7 @@ export function Filtros({ valores, departamentos, aoMudar }: Props) {
       ))}
       {filtrado && (
         <button type="button" className={BOTAO_SECUNDARIO} onClick={() => aoMudar(SEM_FILTROS)}>
+          <FilterX aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
           Limpar filtros
         </button>
       )}

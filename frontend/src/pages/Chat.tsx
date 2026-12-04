@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query"
-import { MessageSquarePlus } from "lucide-react"
+import { ArrowRight, AtSign, Building2, ClipboardCheck, Eye, MessageSquare, MessageSquarePlus, Pencil, Send, User } from "lucide-react"
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Aviso, Botao, Campo, Link } from "@/components/chat/controles"
 import { Cabecalho } from "@/components/Cabecalho"
@@ -156,6 +156,7 @@ export function Chat() {
     if (situacao(indice) !== "feita" || registrada || pendente) return null
     return (
       <Link aria-label={`Editar ${nome}`} onClick={() => irPara(ETAPAS[indice])}>
+        <Pencil aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.25} />
         Editar
       </Link>
     )
@@ -190,6 +191,7 @@ export function Chat() {
         <ol>
           <Estacao
             titulo="Nome"
+            simbolo={User}
             situacao={situacao(0)}
             trecho={trecho(0)}
             acao={editar(0, "nome")}
@@ -208,7 +210,10 @@ export function Chat() {
                   descricao={erroDe("nome") ? "erro-nome" : undefined}
                 />
                 {erroDe("nome") && <Aviso id="erro-nome">{erro!.texto}</Aviso>}
-                <Botao type="submit">{rotulo("Continuar")}</Botao>
+                <Botao type="submit">
+                  {rotulo("Continuar")}
+                  <ArrowRight aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.25} />
+                </Botao>
               </form>
             ) : (
               situacao(0) === "feita" && <Valor>{dados.nome}</Valor>
@@ -217,6 +222,7 @@ export function Chat() {
 
           <Estacao
             titulo="Contato"
+            simbolo={AtSign}
             situacao={situacao(1)}
             trecho={trecho(1)}
             acao={editar(1, "contato")}
@@ -253,7 +259,10 @@ export function Chat() {
                 {erroDe("email", "telefone", "contato") && (
                   <Aviso id="erro-contato">{erro!.texto}</Aviso>
                 )}
-                <Botao type="submit">{rotulo("Continuar")}</Botao>
+                <Botao type="submit">
+                  {rotulo("Continuar")}
+                  <ArrowRight aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.25} />
+                </Botao>
               </form>
             ) : (
               situacao(1) === "feita" && (
@@ -267,6 +276,7 @@ export function Chat() {
 
           <Estacao
             titulo={situacao(2) === "atual" ? "O que está acontecendo?" : "Mensagem"}
+            simbolo={MessageSquare}
             situacao={situacao(2)}
             trecho={trecho(2)}
             acao={editar(2, "mensagem")}
@@ -288,7 +298,10 @@ export function Chat() {
                   {dados.mensagem.length} de {LIMITES.mensagem} caracteres
                 </p>
                 {erroDe("mensagem") && <Aviso id="erro-mensagem">{erro!.texto}</Aviso>}
-                <Botao type="submit">{rotulo("Revisar antes de enviar")}</Botao>
+                <Botao type="submit">
+                  <Eye aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.25} />
+                  {rotulo("Revisar antes de enviar")}
+                </Botao>
               </form>
             ) : (
               situacao(2) === "feita" && <Valor>{dados.mensagem}</Valor>
@@ -297,6 +310,7 @@ export function Chat() {
 
           <Estacao
             titulo="Revisão e envio"
+            simbolo={ClipboardCheck}
             situacao={situacao(3)}
             trecho={registrada ? "chegando" : trecho(3)}
             corDoTrecho={cor}
@@ -310,6 +324,7 @@ export function Chat() {
                   <p className="text-muted-foreground">Confira os dados acima e envie.</p>
                   {aviso && <Aviso>{aviso}</Aviso>}
                   <Botao ref={focar} onClick={enviar} aria-disabled={pendente || restante > 0}>
+                    <Send aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.25} />
                     {rotuloDoEnvio()}
                   </Botao>
                 </div>
@@ -324,6 +339,7 @@ export function Chat() {
           <Estacao
             ref={destino}
             titulo="Departamento responsável"
+            simbolo={Building2}
             situacao={registrada ? "atual" : "adiante"}
             departamento={registrada?.departamento_slug}
             terminal={

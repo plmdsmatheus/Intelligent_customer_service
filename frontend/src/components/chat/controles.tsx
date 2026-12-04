@@ -5,7 +5,7 @@ export function Botao({ className, ...props }: ComponentProps<"button">) {
   return (
     <button
       className={cn(
-        "min-h-13 w-full rounded-md bg-primary px-5 py-3 text-lg font-extrabold text-primary-foreground",
+        "flex min-h-13 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-lg font-extrabold text-primary-foreground",
         "transition-colors hover:bg-primary-forte focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary",
         // aria-disabled em vez de disabled: o botão ocupado não perde o foco do teclado
         "aria-disabled:cursor-wait aria-disabled:bg-muted-foreground",
@@ -21,7 +21,7 @@ export function Link({ className, ...props }: ComponentProps<"button">) {
     <button
       type="button"
       className={cn(
-        "-my-2 shrink-0 rounded px-1 py-2.5 font-bold text-primary underline underline-offset-4",
+        "-my-2 inline-flex shrink-0 items-center gap-1.5 rounded px-1 py-2.5 font-bold text-primary underline underline-offset-4",
         "hover:text-primary-forte focus-visible:outline-3 focus-visible:outline-primary",
         className,
       )}

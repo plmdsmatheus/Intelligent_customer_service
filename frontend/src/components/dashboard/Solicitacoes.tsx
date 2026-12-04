@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
-import { ChartColumn } from "lucide-react"
+import { ChartColumn, ChevronLeft, ChevronRight, CircleAlert, Inbox, RefreshCw, RotateCcw } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router"
 import { Aviso } from "@/components/chat/controles"
@@ -18,7 +18,7 @@ import {
   departamentosFiltraveis,
   lerEndereco,
   POR_PAGINA,
-  resumoEmUmaLinha,
+  partesDoResumo,
   type Pagina,
   type Filtros as Valores,
 } from "@/lib/solicitacoes"
@@ -117,9 +117,24 @@ export function Solicitacoes(props: Props) {
         </p>
 
         <div className="flex items-center justify-between gap-x-4">
-          <p className="min-w-0 text-xl font-extrabold tabular-nums">
-            {resumo.data && resumoEmUmaLinha(resumo.data)}
-          </p>
+          {resumo.data ? (
+          <ul
+            aria-label="Resumo"
+            className="flex min-w-0 flex-wrap gap-x-5 gap-y-1 text-xl font-extrabold tabular-nums"
+          >
+            {partesDoResumo(resumo.data).map((parte, indice) => {
+                const Simbolo = indice ? CircleAlert : Inbox
+                return (
+                  <li key={indice} className="flex items-center gap-2">
+                    <Simbolo aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.5} />
+                    {parte}
+                  </li>
+                )
+              })}
+          </ul>
+          ) : (
+            <span />
+          )}
           <Link
             to="/indicadores"
             aria-label="Ver indicadores"
@@ -156,6 +171,7 @@ export function Solicitacoes(props: Props) {
           <div className="space-y-3">
             <Aviso>Não foi possível carregar as solicitações.</Aviso>
             <button type="button" className={BOTAO_SECUNDARIO} onClick={atualizar}>
+              <RotateCcw aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
               Tentar novamente
             </button>
           </div>
@@ -173,6 +189,7 @@ export function Solicitacoes(props: Props) {
               aria-disabled={pagina <= 1}
               onClick={() => pagina > 1 && irPara(filtros, pagina - 1)}
             >
+              <ChevronLeft aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
               Anterior
             </button>
             <p className="order-first w-full text-center tabular-nums sm:order-none sm:w-auto">
@@ -185,6 +202,7 @@ export function Solicitacoes(props: Props) {
               onClick={() => pagina < paginas && irPara(filtros, pagina + 1)}
             >
               Próxima
+              <ChevronRight aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
             </button>
           </nav>
         )}
@@ -196,6 +214,7 @@ export function Solicitacoes(props: Props) {
             onClick={atualizar}
             aria-disabled={atualizando}
           >
+            <RefreshCw aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.25} />
             {atualizando ? "Atualizando…" : "Atualizar"}
           </button>
         </div>
