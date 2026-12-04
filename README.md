@@ -1,5 +1,7 @@
 # Atendimento Inteligente
 
+[![CI](https://github.com/plmdsmatheus/Intelligent_customer_service/actions/workflows/ci.yml/badge.svg)](https://github.com/plmdsmatheus/Intelligent_customer_service/actions/workflows/ci.yml)
+
 Sistema de triagem de atendimento para empresas que prestam um serviço web. A pessoa atendida escreve num chat, uma IA classifica a mensagem em **departamento, assunto e prioridade**, a solicitação é gravada e o cliente recebe um protocolo com o nome do departamento que fará contato. A equipe acompanha tudo num painel com login.
 
 > A classificação é automática, mas **não é um ponto de falha**: a solicitação é gravada antes da chamada à IA. Se a IA não responder, ela segue para triagem manual.
