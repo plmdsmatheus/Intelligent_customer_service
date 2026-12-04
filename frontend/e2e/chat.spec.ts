@@ -38,6 +38,20 @@ test("o assinante registra uma solicitação e vê o departamento", async ({ pag
     () => document.documentElement.scrollWidth - window.innerWidth,
   )
   expect(sobra).toBeLessThanOrEqual(0)
+  // "Nova solicitação" é um botão de ícone, com o nome numa dica
+  const nova = page.getByRole("button", { name: "Nova solicitação" })
+  const caixa = (await nova.boundingBox())!
+  expect(caixa.width).toBeGreaterThanOrEqual(44)
+  expect(caixa.width).toBeLessThanOrEqual(56)
+  expect(caixa.height).toBeGreaterThanOrEqual(44)
+  expect((await nova.innerText()).trim()).toBe("")
+  const dica = nova.getByRole("tooltip", { includeHidden: true })
+  await expect(dica).toBeHidden()
+  await nova.focus()
+  await expect(dica).toBeVisible()
+  const nome = (await dica.boundingBox())!
+  expect(nome.x).toBeGreaterThanOrEqual(0)
+  expect(nome.x + nome.width).toBeLessThanOrEqual(320)
 })
 
 test("o campo de mensagem cresce com o texto", async ({ page }) => {

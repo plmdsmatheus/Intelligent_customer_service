@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { act, fireEvent, render, screen } from "@testing-library/react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Chat } from "@/pages/Chat"
@@ -212,6 +212,17 @@ describe("envio", () => {
     expect(destino).toHaveAttribute("data-departamento", "suporte-tecnico")
     expect(destino).toHaveTextContent("Suporte Técnico")
     expect(screen.queryByRole("button", { name: /^Editar/ })).not.toBeInTheDocument()
+  })
+
+  it("o botão de nova solicitação é um ícone com o nome numa dica", async () => {
+    const { usuario } = abrir()
+    await ateARevisao(usuario)
+    await enviar(usuario)
+
+    const nova = await screen.findByRole("button", { name: "Nova solicitação" })
+
+    expect(nova.querySelector("svg")).toBeInTheDocument()
+    expect(within(nova).getByRole("tooltip", { hidden: true })).toHaveTextContent("Nova solicitação")
   })
 
   it("permite começar outra solicitação", async () => {

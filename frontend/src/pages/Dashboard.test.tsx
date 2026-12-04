@@ -146,6 +146,31 @@ describe("lista de solicitações", () => {
     expect(segunda).toHaveTextContent("Aberta")
   })
 
+  it("marca o status de cada solicitação com a palavra e um símbolo", async () => {
+    abrir()
+
+    const [primeira, segunda] = await linhas()
+
+    for (const [linha, status, palavra] of [
+      [primeira, "em_andamento", "Em andamento"],
+      [segunda, "aberta", "Aberta"],
+    ] as const) {
+      const faixa = linha.querySelector<HTMLElement>("[data-status]")
+      expect(faixa).toHaveAttribute("data-status", status)
+      expect(faixa).toHaveTextContent(palavra)
+      expect(faixa!.querySelector("svg")).toBeInTheDocument()
+    }
+  })
+
+  it("o link dos indicadores é um ícone com o nome numa dica", async () => {
+    abrir()
+
+    const link = await screen.findByRole("link", { name: "Ver indicadores" })
+
+    expect(link.querySelector("svg")).toBeInTheDocument()
+    expect(within(link).getByRole("tooltip", { hidden: true })).toHaveTextContent("Ver indicadores")
+  })
+
   it("destaca o que a IA não classificou", async () => {
     abrir()
 

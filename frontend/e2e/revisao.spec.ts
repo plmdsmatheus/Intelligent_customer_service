@@ -27,6 +27,8 @@ async function abrirDashboard(
     gravacao = "ok",
     rota = "/dashboard",
     cliente = "Loja Souza",
+    email = "ana@lojasouza.com.br",
+    itens = ITENS,
   } = {},
 ) {
   const transferidas = new Set<number>()
@@ -51,10 +53,9 @@ async function abrirDashboard(
       })
     }
     if (!id) {
-      const results = ITENS.filter((item) => !transferidas.has(item.id)).map((item) => ({
-        ...item,
-        nome: cliente,
-      }))
+      const results = itens
+        .filter((item) => !transferidas.has(item.id))
+        .map((item) => ({ ...item, nome: cliente }))
       return responder({ count: results.length, results })
     }
     if (pedido.request().method() === "PATCH") {
@@ -63,8 +64,8 @@ async function abrirDashboard(
       return responder({ ...ITENS[id - 1], departamento: FORA })
     }
     return responder({
-      ...ITENS[id - 1],
-      email: "ana@lojasouza.com.br",
+      ...itens[id - 1],
+      email,
       telefone: "83999990000",
       mensagem: "Mensagem.",
       dados: {
@@ -300,3 +301,185 @@ test("320px: um nome de produto maior não passa por baixo do Sair", async ({ pa
   const caixa = (await cabecalho.getByText(/Empresa Exemplo/).boundingBox())!
   expect(Math.abs(caixa.x + caixa.width / 2 - 160)).toBeLessThan(8)
 })
+
+/** Cor como o navegador a pinta, sobre branco: matiz, quanto de cor tem e luminância. */
+async function cores(alvo: Locator) {
+  return alvo.evaluate((el) => {
+    const pincel = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!
+    const pintar = (cor: string) => {
+      pincel.fillStyle = "#fff"
+      pincel.fillRect(0, 0, 1, 1)
+      pincel.fillStyle = cor
+      pincel.fillRect(0, 0, 1, 1)
+      const [r, g, b] = [...pincel.getImageData(0, 0, 1, 1).data].map((v) => v / 255)
+      const [maior, menor] = [Math.max(r, g, b), Math.min(r, g, b)]
+      const croma = maior - menor
+      const h = !croma
+        ? 0
+        : maior === r
+          ? (g - b) / croma
+          : maior === g
+            ? (b - r) / croma + 2
+            : (r - g) / croma + 4
+      const linear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      const luz = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+      return { h: (h * 60 + 360) % 360, croma, luz }
+    }
+    const estilo = getComputedStyle(el)
+    const [fundo, texto] = [pintar(estilo.backgroundColor), pintar(estilo.color)]
+    const [claro, escuro] = [fundo.luz, texto.luz].sort((a, b) => b - a)
+    return { fundo, texto, contraste: (claro + 0.05) / (escuro + 0.05) }
+  })
+}
+
+const com = (...mudancas: Partial<(typeof ITENS)[number]>[]) =>
+  mudancas.map((mudanca, i) => ({ ...ITENS[i], status: "aberta", ...mudanca }))
+
+test("a prioridade tem cores de sinal, do vermelho ao verde", async ({ page }) => {
+  const itens = com(
+    { prioridade: "urgente" },
+    { prioridade: "alta" },
+    { prioridade: "media" },
+    { prioridade: "baixa" },
+    { prioridade: "urgente", status: "resolvida" },
+  )
+  await abrirDashboard(page, { itens })
+  const selo = (n: number, palavra: string) => linha(page, n).getByText(palavra, { exact: true })
+
+  for (const [n, palavra, de, ate] of [
+    [1, "Urgente", -10, 12],
+    [2, "Alta", 15, 35],
+    [3, "Média", 38, 60],
+    [4, "Baixa", 100, 165],
+  ] as const) {
+    const { fundo, contraste } = await cores(selo(n, palavra))
+    const h = fundo.h > 340 ? fundo.h - 360 : fundo.h
+    expect(fundo.croma, palavra).toBeGreaterThan(0.35)
+    expect(h, palavra).toBeGreaterThanOrEqual(de)
+    expect(h, palavra).toBeLessThanOrEqual(ate)
+    expect(contraste, palavra).toBeGreaterThanOrEqual(4.5)
+  }
+  // O que já foi resolvido não acende o sinal
+  const resolvida = await cores(selo(5, "Urgente"))
+  expect(resolvida.fundo.croma).toBeLessThan(0.2)
+  expect(resolvida.texto.croma).toBeLessThan(0.2)
+})
+
+for (const [largura, rota] of [
+  [1440, "/dashboard"],
+  [1440, "/dashboard?solicitacao=1"],
+  [320, "/dashboard"],
+] as const) {
+  test(`${largura}px ${rota}: o status ocupa a lateral direita de cada card`, async ({ page }) => {
+    const itens = com({}, { status: "em_andamento" }, { status: "resolvida" })
+    await abrirDashboard(page, { largura, rota, itens })
+    await expect(lista(page).getByRole("listitem")).toHaveCount(3)
+
+    for (const n of [1, 2, 3]) {
+      const card = linha(page, n)
+      const faixa = card.locator("[data-status]")
+      const [c, f] = [(await card.boundingBox())!, (await faixa.boundingBox({ timeout: 2000 }))!]
+      expect(Math.abs(c.x + c.width - (f.x + f.width))).toBeLessThanOrEqual(3)
+      expect(f.height).toBeGreaterThanOrEqual(c.height - 6)
+      expect(f.x).toBeGreaterThan(c.x + c.width / 2)
+      const bordas = await card.evaluate((el) => {
+        const e = getComputedStyle(el)
+        return [e.borderTopWidth, e.borderRightWidth, e.borderBottomWidth, e.borderLeftWidth]
+      })
+      expect(bordas.every((borda) => parseFloat(borda) >= 1)).toBe(true)
+    }
+    const [primeiro, segundo] = [await linha(page, 1).boundingBox(), await linha(page, 2).boundingBox()]
+    expect(segundo!.y - (primeiro!.y + primeiro!.height)).toBeGreaterThanOrEqual(8)
+    const sobra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(sobra).toBe(0)
+  })
+}
+
+test("os três status têm pesos diferentes de tinta", async ({ page }) => {
+  const itens = com({}, { status: "em_andamento" }, { status: "resolvida" })
+  await abrirDashboard(page, { itens })
+  const [aberta, andamento, resolvida] = await Promise.all(
+    [1, 2, 3].map((n) => cores(linha(page, n).locator("[data-status]"))),
+  )
+
+  expect(aberta.fundo.luz).toBeLessThan(0.1)
+  expect(andamento.fundo.luz).toBeGreaterThan(0.6)
+  expect(andamento.fundo.croma).toBeGreaterThanOrEqual(0.08)
+  expect(andamento.fundo.h).toBeGreaterThan(195)
+  expect(andamento.fundo.h).toBeLessThan(235)
+  expect(resolvida.fundo.luz).toBeGreaterThan(0.6)
+  expect(resolvida.fundo.luz).toBeLessThan(0.95)
+  expect(resolvida.fundo.croma).toBeLessThan(0.08)
+  for (const faixa of [aberta, andamento, resolvida]) {
+    expect(faixa.contraste).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
+/** Botão só com o símbolo: quadrado de toque, com borda e sem texto à vista. */
+async function ehBotaoDeIcone(alvo: Locator) {
+  const caixa = (await alvo.boundingBox({ timeout: 2000 }))!
+  expect(caixa.width).toBeGreaterThanOrEqual(44)
+  expect(caixa.width).toBeLessThanOrEqual(56)
+  expect(caixa.height).toBeGreaterThanOrEqual(44)
+  expect((await alvo.innerText()).trim()).toBe("")
+  expect(await alvo.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("2px")
+}
+
+const botoesDeIcone = (page: Page) => [
+  page.getByRole("link", { name: "Ver indicadores" }),
+  painel(page).getByRole("link", { name: /^E-mail: / }),
+  painel(page).getByRole("link", { name: /^Ligar: / }),
+  painel(page).getByRole("link", { name: /^WhatsApp: / }),
+]
+
+test("os botões de ícone mostram o nome no foco do teclado", async ({ page }) => {
+  await abrirDashboard(page, { rota: "/dashboard?solicitacao=1" })
+  await expect(titulo(page, 1)).toBeVisible()
+
+  for (const botao of botoesDeIcone(page)) {
+    await ehBotaoDeIcone(botao)
+    const dica = botao.getByRole("tooltip", { includeHidden: true })
+    await expect(dica).toBeHidden()
+    await botao.focus()
+    await expect(dica).toBeVisible()
+    await botao.blur()
+  }
+})
+
+test("os botões de ícone mostram o nome sob o ponteiro", async ({ page, isMobile }) => {
+  test.skip(isMobile, "tela de toque não tem ponteiro")
+  await abrirDashboard(page, { rota: "/dashboard?solicitacao=1" })
+  await expect(titulo(page, 1)).toBeVisible()
+
+  for (const botao of botoesDeIcone(page)) {
+    const dica = botao.getByRole("tooltip", { includeHidden: true })
+    await botao.hover({ timeout: 2000 })
+    await expect(dica).toBeVisible()
+    await page.mouse.move(0, 0)
+    await expect(dica).toBeHidden()
+  }
+})
+
+for (const rota of ["/dashboard", "/dashboard?solicitacao=1"]) {
+  test(`320px ${rota}: as dicas não saem da tela`, async ({ page }) => {
+    const email = "maria.aparecida.dos.santos@lojasouzaecomercio.com.br"
+    await abrirDashboard(page, { largura: 320, altura: 700, rota, email })
+    const botoes = rota.includes("?") ? botoesDeIcone(page).slice(1) : botoesDeIcone(page).slice(0, 1)
+
+    for (const botao of botoes) {
+      await botao.focus({ timeout: 2000 })
+      const dica = botao.getByRole("tooltip")
+      await expect(dica).toBeVisible()
+      const caixa = (await dica.boundingBox())!
+      expect(caixa.x).toBeGreaterThanOrEqual(0)
+      expect(caixa.x + caixa.width).toBeLessThanOrEqual(320)
+      await botao.blur()
+    }
+    const sobra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(sobra).toBe(0)
+  })
+}

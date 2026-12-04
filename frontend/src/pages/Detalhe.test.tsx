@@ -233,30 +233,41 @@ describe("conteúdo", () => {
   it("o e-mail abre o programa com o protocolo no assunto", async () => {
     const { dentro } = await noDetalhe()
 
-    expect(dentro.getByRole("link", { name: "compras@lojasouza.com.br" })).toHaveAttribute(
+    expect(dentro.getByRole("link", { name: "E-mail: compras@lojasouza.com.br" })).toHaveAttribute(
       "href",
       "mailto:compras@lojasouza.com.br?subject=Protocolo%20ATD-20261203-000001",
     )
   })
 
-  it("o e-mail só quebra de linha depois da arroba", async () => {
+  it("os contatos são só símbolos, com a identificação numa dica", async () => {
     const { dentro } = await noDetalhe()
 
-    const link = dentro.getByRole("link", { name: "compras@lojasouza.com.br" })
-    expect(link.innerHTML).toContain("compras@<wbr>lojasouza.com.br")
+    const desenhos = [
+      "E-mail: compras@lojasouza.com.br",
+      "Ligar: +55 83 99999-0000",
+      "WhatsApp: +55 83 99999-0000",
+    ].map((nome) => {
+      const link = dentro.getByRole("link", { name: nome })
+      expect(within(link).getByRole("tooltip", { hidden: true })).toHaveTextContent(nome)
+      return link.querySelector("svg")!.innerHTML
+    })
+    // Um símbolo para cada meio de contato
+    expect(new Set(desenhos).size).toBe(3)
   })
 
   it.each([
     ["83999990000", "5583999990000", "+55 83 99999-0000"],
     ["5583999990000", "5583999990000", "+55 83 99999-0000"],
     ["5532220000", "555532220000", "+55 55 3222-0000"],
-  ])("telefone %s liga em +%s e aparece como %s", async (guardado, completo, escrito) => {
+  ])("telefone %s liga em +%s e é identificado como %s", async (guardado, completo, escrito) => {
     guardadas[1].telefone = guardado
     const { dentro } = await noDetalhe()
 
-    expect(dentro.getByRole("link", { name: "Ligar" })).toHaveAttribute("href", `tel:+${completo}`)
-    expect(dentro.getByText(escrito)).toBeInTheDocument()
-    const conversa = dentro.getByRole("link", { name: "WhatsApp" })
+    expect(dentro.getByRole("link", { name: `Ligar: ${escrito}` })).toHaveAttribute(
+      "href",
+      `tel:+${completo}`,
+    )
+    const conversa = dentro.getByRole("link", { name: `WhatsApp: ${escrito}` })
     expect(conversa).toHaveAttribute("href", `https://wa.me/${completo}`)
     expect(conversa).toHaveAttribute("target", "_blank")
     expect(conversa).toHaveAttribute("rel", "noopener noreferrer")
@@ -267,9 +278,7 @@ describe("conteúdo", () => {
     guardadas[1].email = ""
     const { dentro } = await noDetalhe()
 
-    expect(dentro.queryByRole("link", { name: "Ligar" })).not.toBeInTheDocument()
-    expect(dentro.queryByRole("link", { name: "WhatsApp" })).not.toBeInTheDocument()
-    expect(dentro.queryByRole("link", { name: /@/ })).not.toBeInTheDocument()
+    expect(dentro.queryByRole("link", { name: /^(E-mail|Ligar|WhatsApp)/ })).not.toBeInTheDocument()
   })
 
   it("mostra a resposta enviada ao cliente", async () => {
