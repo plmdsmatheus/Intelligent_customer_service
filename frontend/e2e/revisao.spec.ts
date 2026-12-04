@@ -18,6 +18,22 @@ const ITENS = Array.from({ length: 20 }, (_, i) => ({
   atualizado_em: "2026-12-03T12:00:00Z",
 }))
 
+const AVALIACAO = {
+  gerado_em: "2026-12-04T15:30:00-03:00",
+  modelo: "openai/gpt-oss-20b",
+  casos: 50,
+  respondidos: 49,
+  falhas: 1,
+  tempo_medio_ms: 912,
+  acertos: { departamento: 45, prioridade: 39, ambos: 37 },
+  departamentos: ["Suporte Técnico", "Financeiro", "Comercial", "Ouvidoria", "Atendimento Geral"].map(
+    (nome, i) => ({ slug: `d${i}`, nome, esperados: 10, acertos: 9, falsos_positivos: 12, falsos_negativos: 10 }),
+  ),
+  urgencia: { verdadeiros_positivos: 15, verdadeiros_negativos: 29, falsos_positivos: 4, falsos_negativos: 1 },
+  erros: [],
+  nao_respondidos: [],
+}
+
 /** A API é simulada. Com `gravacao: "pendente"`, o PATCH nunca responde. */
 async function abrirDashboard(
   page: Page,
@@ -29,6 +45,7 @@ async function abrirDashboard(
     cliente = "Loja Souza",
     email = "ana@lojasouza.com.br",
     itens = ITENS,
+    admin = false,
   } = {},
 ) {
   const transferidas = new Set<number>()
@@ -40,9 +57,10 @@ async function abrirDashboard(
     const id = Number(caminho.match(/solicitacoes\/(\d+)\//)?.[1])
     const responder = (json: unknown) => pedido.fulfill({ json })
     if (caminho === "/api/auth/me/") {
-      return responder({ usuario: "maria", nome: "Maria", admin: false, departamentos: [D] })
+      return responder({ usuario: "maria", nome: "Maria", admin, departamentos: [D] })
     }
     if (caminho === "/api/departamentos/") return responder([D, FORA])
+    if (caminho === "/api/avaliacao/") return responder(AVALIACAO)
     if (caminho.endsWith("/resumo/")) {
       return responder({
         total: 20,
@@ -561,3 +579,22 @@ test("as barras usam tinta e cinza, as mesmas do status", async ({ page }) => {
   expect(e.fundo.luz).toBeLessThan(0.5)
   expect(e.fundo.croma).toBeLessThan(0.2)
 })
+
+for (const tela of [1440, 320]) {
+  test(`${tela}px: a avaliação da IA cabe na tela, com a tabela inteira`, async ({ page }) => {
+    await abrirDashboard(page, { largura: tela, rota: "/indicadores", admin: true })
+    const tabela = regiao(page, "Avaliação da IA").getByRole("table")
+
+    await expect(tabela).toBeVisible({ timeout: 2000 })
+
+    const caixa = (await tabela.boundingBox())!
+    expect(caixa.x).toBeGreaterThanOrEqual(0)
+    expect(caixa.x + caixa.width).toBeLessThanOrEqual(tela)
+    // Nenhuma coluna fica escondida atrás de uma rolagem lateral
+    expect(await tabela.evaluate((el) => el.parentElement!.scrollWidth - el.parentElement!.clientWidth)).toBe(0)
+    const sobra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(sobra).toBe(0)
+  })
+}

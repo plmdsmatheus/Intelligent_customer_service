@@ -27,3 +27,17 @@ def resposta(**extra):
     dados = {"departamento": "financeiro", "assunto": "Cobrança duplicada", "prioridade": "alta"}
     dados.update(extra)
     return json.dumps(dados)
+
+
+class ClienteRoteirizado(ClienteFalso):
+    """Responde na ordem do roteiro; uma exceção na lista é levantada no lugar da resposta."""
+
+    def __init__(self, *roteiro):
+        super().__init__()
+        self.roteiro = list(roteiro)
+
+    def _create(self, **kwargs):
+        passo = self.roteiro.pop(0)
+        self.erro = passo if isinstance(passo, Exception) else None
+        self.conteudo = None if self.erro else passo
+        return super()._create(**kwargs)
