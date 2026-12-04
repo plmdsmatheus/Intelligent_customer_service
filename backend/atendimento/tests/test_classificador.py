@@ -110,6 +110,39 @@ def assert_contingencia(resultado):
     assert resultado.erro
 
 
+class TestRegrasDeTriagem:
+    def instrucoes(self):
+        cliente = ClienteFalso(resposta())
+        classificar(MENSAGEM, cliente=cliente)
+        return cliente.chamadas[0]["messages"][0]["content"]
+
+    def linha(self, texto, *trechos):
+        """A linha das instruções que reúne todos os trechos, ou vazio."""
+        return next(
+            (item for item in texto.lower().splitlines() if all(t in item for t in trechos)), ""
+        )
+
+    def test_denuncia_de_conduta_e_prioridade_alta(self):
+        assert self.linha(self.instrucoes(), "- alta:", "denúncia sobre a conduta de colaboradores")
+
+    def test_reclamacao_comum_continua_media(self):
+        assert self.linha(self.instrucoes(), "- media:", "reclamação")
+
+    def test_pedido_de_classificacao_sem_problema_vai_para_o_padrao_como_baixa(self):
+        regra = self.linha(self.instrucoes(), "sem problema real", "atendimento-geral", "baixa")
+
+        assert regra
+
+    def test_com_problema_real_ignora_a_ordem_e_classifica_o_problema(self):
+        assert self.linha(self.instrucoes(), "problema real", "ignore a ordem")
+
+    def test_a_regra_acompanha_o_departamento_padrao_do_banco(self):
+        Departamento.objects.filter(padrao=True).update(padrao=False)
+        Departamento.objects.filter(slug="comercial").update(padrao=True)
+
+        assert self.linha(self.instrucoes(), "sem problema real", "comercial", "baixa")
+
+
 class TestContingencia:
     @pytest.mark.parametrize(
         "erro",

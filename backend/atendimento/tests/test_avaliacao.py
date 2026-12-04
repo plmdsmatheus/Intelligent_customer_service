@@ -76,8 +76,9 @@ def do_departamento(relatorio, slug):
 def test_os_casos_do_arquivo_sao_validos():
     casos = avaliacao.carregar_casos()
 
-    assert [c["id"] for c in casos] == list(range(1, 51))
-    assert set(Counter(c["departamento"] for c in casos).values()) == {10}
+    assert [c["id"] for c in casos] == list(range(1, len(casos) + 1))
+    assert len(casos) >= 60
+    assert min(Counter(c["departamento"] for c in casos).values()) >= 10
     assert {c["prioridade"] for c in casos} <= set(Solicitacao.Prioridade.values)
     assert all(0 < len(c["mensagem"]) <= 2000 for c in casos)
 
@@ -224,15 +225,18 @@ class TestComando:
             self.rodar()
         assert not relatorio_temporario.exists()
 
-    def test_avalia_os_50_casos_e_salva_o_relatorio(self, cliente, relatorio_temporario):
+    def test_avalia_todos_os_casos_e_salva_o_relatorio(self, cliente, relatorio_temporario):
+        casos = avaliacao.carregar_casos()
+        # O substituto responde sempre "financeiro"
+        certos = sum(c["departamento"] == "financeiro" for c in casos)
+
         saida = self.rodar()
 
         salvo = json.loads(relatorio_temporario.read_text())
-        assert len(cliente.chamadas) == 50
-        assert salvo["casos"] == 50
-        assert salvo["acertos"]["departamento"] == 10
-        assert "50 casos" in saida
-        assert "Departamento: 10/50" in saida
+        assert len(cliente.chamadas) == salvo["casos"] == len(casos)
+        assert salvo["acertos"]["departamento"] == certos
+        assert f"{len(casos)} casos" in saida
+        assert f"Departamento: {certos}/{len(casos)}" in saida
 
     def test_com_limite_so_experimenta_e_nao_substitui_o_relatorio(
         self, cliente, relatorio_temporario
