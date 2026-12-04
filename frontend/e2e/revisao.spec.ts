@@ -21,7 +21,13 @@ const ITENS = Array.from({ length: 20 }, (_, i) => ({
 /** A API é simulada. Com `gravacao: "pendente"`, o PATCH nunca responde. */
 async function abrirDashboard(
   page: Page,
-  { largura = 1440, altura = 800, gravacao = "ok", rota = "/dashboard" } = {},
+  {
+    largura = 1440,
+    altura = 800,
+    gravacao = "ok",
+    rota = "/dashboard",
+    cliente = "Loja Souza",
+  } = {},
 ) {
   const transferidas = new Set<number>()
   await page.addInitScript(() =>
@@ -45,7 +51,10 @@ async function abrirDashboard(
       })
     }
     if (!id) {
-      const results = ITENS.filter((item) => !transferidas.has(item.id))
+      const results = ITENS.filter((item) => !transferidas.has(item.id)).map((item) => ({
+        ...item,
+        nome: cliente,
+      }))
       return responder({ count: results.length, results })
     }
     if (pedido.request().method() === "PATCH") {
@@ -238,4 +247,56 @@ test("no celular, o cabeçalho é baixo, centralizado e sem sobreposição", asy
   expect(Math.abs((texto.left + texto.right) / 2 - 160)).toBeLessThan(8)
   const sobrepoe = texto.right > sair.x && texto.top < sair.y + sair.height && texto.bottom > sair.y
   expect(sobrepoe).toBe(false)
+})
+
+/** Em quantas linhas o texto do elemento foi desenhado. */
+function linhasDesenhadas(alvo: Locator) {
+  return alvo.evaluate((el) => {
+    const trecho = document.createRange()
+    trecho.selectNodeContents(el)
+    return new Set([...trecho.getClientRects()].map((r) => Math.round(r.top))).size
+  })
+}
+
+// O ponto de quebra depende do tamanho do nome: vários comprimentos cobrem as posições
+for (const cliente of [
+  "Loja Souza",
+  "Loja Souza e Comércio",
+  "Loja Souza e Comércio de Materiais",
+  "Loja Souza e Comércio de Materiais de Construção Ltda",
+]) {
+  test(`320px: o protocolo não quebra no meio (${cliente})`, async ({ page }) => {
+    await abrirDashboard(page, { largura: 320, altura: 640, cliente })
+
+    const protocolo = linha(page, 3).getByText("ATD-20261203-A00003", { exact: true })
+
+    expect(await linhasDesenhadas(protocolo)).toBe(1)
+  })
+}
+
+test("320px: um nome de produto maior não passa por baixo do Sair", async ({ page }) => {
+  await abrirDashboard(page, { largura: 320, altura: 640 })
+  const cabecalho = page.getByRole("banner")
+  // O nome é provisório: simula a troca por um mais comprido
+  await cabecalho
+    .getByText("Atendimento Inteligente", { exact: true })
+    .evaluate((el) => (el.textContent = "Atendimento Inteligente da Empresa Exemplo"))
+  const sair = (await cabecalho.getByRole("button", { name: "Sair" }).boundingBox())!
+
+  for (const alvo of [
+    cabecalho.getByRole("heading", { level: 1 }),
+    cabecalho.getByText(/Empresa Exemplo/),
+  ]) {
+    const invade = await alvo.evaluate((el, botao) => {
+      const trecho = document.createRange()
+      trecho.selectNodeContents(el)
+      return [...trecho.getClientRects()].some(
+        (r) => r.right > botao.x && r.top < botao.y + botao.height && r.bottom > botao.y,
+      )
+    }, sair)
+    expect(invade).toBe(false)
+  }
+  // Continua centralizado
+  const caixa = (await cabecalho.getByText(/Empresa Exemplo/).boundingBox())!
+  expect(Math.abs(caixa.x + caixa.width / 2 - 160)).toBeLessThan(8)
 })
